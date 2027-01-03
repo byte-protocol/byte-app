@@ -1,0 +1,108 @@
+/* BYTE app · «Internet over BYTE / Whole device over BYTE» (wholedevice.js). The row sits in the card «Internet over BYTE» of
+   Settings > Connection (.cn-wdsec .cn-wdbox, owner 14.12. 16:25: receiving, not sharing); the strip under the header on every
+   page while the whole device runs over BYTE; the sheet reuses .cn-sheet of connect.css. Status colours of layout.css. */
+
+/* The card in Settings > Connection: the slider full width, the head of the row is the section head */
+.cn-wdsec .cn-wdbox { padding-left: 0; margin-top: 8px; }
+.cn-wdsec .cn-wdbox .wd-row { display: flex; flex-direction: column; gap: 6px; padding-top: 0; }
+.cn-wdsec .cn-wdbox .wd-head { display: none; }
+.cn-wdsec .cn-wdbox .wd-row { align-items: stretch; }
+.cn-wdsec .cn-wdbox .wd-seg { width: 100%; max-width: 520px; }
+.cn-wdsec .cn-wdbox .wd-slider button { padding: 9px 4px; font-size: 13px; line-height: 1.2; }
+.cn-wdsec .cn-wdbox .wd-open { padding: 2px 0; width: 100%; max-width: 100%; min-width: 0; overflow: hidden; }
+.cn-wdsec .cn-wdbox .wd-open small { font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }   /* the line wraps, never cut */
+.cn-wdsec .cn-wdbox .wd-open b { white-space: normal; }
+.cn-wdsec .cn-hint, .cn-set-share .cn-hint { padding-left: 0; }
+
+/* The slider block in the Internet card of Home: always its own line under the gateway line */
+/* plain .cn-net, not :has(#wd-slot): the Android WebView of MIUI 12.5 has no :has() and cut the row off (Phone C 12.12. 00:26) */
+.cn-net { flex-wrap: wrap; row-gap: 2px; }
+/* The one slider «Off / BYTE app only / Whole device» (owner 12.12. 00:26): head, slider, one line what acts and why */
+.wd-row { flex: 1 0 100%; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 4px; }
+.wd-head b { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.wd-slider { margin-top: 0; }
+.wd-slider button { padding: 7px 4px; font-size: 13px; }
+.wd-slider button i { font-style: normal; font-size: 10px; font-weight: 700; margin-left: 4px; padding: 0 5px; border-radius: 6px; background: rgba(255, 255, 255, .25); }
+.wd-row.s-off .wd-slider button.on { color: var(--text); background: var(--card2); box-shadow: none; outline: 1.5px solid var(--edge); }
+.wd-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; padding: 1px 0; color: var(--text); }
+.wd-more { flex: none; font-size: 11px; font-weight: 700; color: var(--vat); }
+.wd-open b { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.wd-open small { flex: 1 1 auto; max-width: 100%; min-width: 0; font-size: 11.5px; font-weight: 650; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin: 0 4px; background: var(--text3, var(--text2)); opacity: .6; }
+.wd-row.s-app .wd-dot { background: var(--va); opacity: 1; }
+.wd-row.s-on .wd-dot { background: var(--st-on); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-on) 25%, transparent); }
+.wd-row.s-wait .wd-dot { background: var(--st-wait); opacity: 1; }
+.wd-row.s-on small, .wd-row.s-wait small { color: var(--text); }
+.wd-row .switch { transform: scale(.86); transform-origin: right center; }
+
+/* Strip under the header: unmistakable, with the big Switch off */
+#wd-stripbox:empty { display: none; }
+#wd-stripbox { padding: 0 18px 6px; flex: none; }
+.wd-strip { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 14px; border-radius: 18px; color: #fff;
+  background: linear-gradient(120deg, var(--vaf), var(--vbf));   /* older Android WebViews have no color-mix() (Phone C 00:47: no background) */
+  background: linear-gradient(120deg, var(--va), color-mix(in srgb, var(--vbf) 80%, var(--vaf))); box-shadow: 0 6px 18px color-mix(in srgb, var(--va) 35%, transparent); }
+.wd-strip.wait { background: #6b7280; background: linear-gradient(120deg, color-mix(in srgb, var(--va) 70%, #888), color-mix(in srgb, var(--vb) 60%, #888)); }
+.wd-strip.confirm { background: linear-gradient(120deg, #C97A12, var(--st-wait)); box-shadow: 0 6px 18px rgba(201, 122, 18, .35); }
+.wd-st { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+.wd-st b { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wd-st b svg { width: 16px; height: 16px; flex: none; stroke: #fff; }
+.wd-st small { font-size: 12px; font-weight: 600; opacity: .95; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+.wd-strip.confirm .wd-st b { display: block; }
+.wd-left { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wd-off, .wd-keep { flex: none; min-height: 40px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 750; white-space: nowrap; }
+.wd-strip .wd-off { background: #fff; color: #B3261E; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+.wd-strip .wd-keep { background: rgba(255, 255, 255, .22); color: #fff; border: 1.5px solid rgba(255, 255, 255, .85); }
+.wd-off:disabled, .wd-keep:disabled { opacity: .6; }
+
+/* Sheet */
+.wd-sheet .cn-sw-row { padding-top: 2px; }
+.wd-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; margin-top: 4px; border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 7%, var(--card)); border: 1px solid var(--edge); }
+.wd-seg button { padding: 8px 4px; border-radius: 12px; font-size: 12.5px; font-weight: 650; color: var(--text2); line-height: 1.2; min-width: 0; }
+.wd-seg button.on { color: #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.wd-seg.idle button.on { color: var(--text); background: var(--card2); box-shadow: none; outline: 1.5px solid var(--edge); }
+.wd-seg button:disabled { opacity: .45; }
+.wd-sheet .wd-hint { margin: 5px 2px 8px; font-size: 12px; color: var(--text2); }
+.wd-now { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; padding: 8px 12px; border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 5%, var(--card)); border: 1px solid var(--edge); border-left: 4px solid var(--text3, var(--text2)); }
+.wd-now.s-app { border-left-color: var(--va); }
+.wd-now.s-whole { border-left-color: var(--st-on); }
+.wd-now small { font-size: 11px; color: var(--text2); font-weight: 600; }
+.wd-now b { font-size: 14px; font-weight: 750; }
+.wd-now span { grid-column: 1 / -1; font-size: 12.5px; color: var(--text); margin-top: 2px; }
+.wd-sheet .wd-note { font-size: 12.5px; color: var(--text2); margin: 8px 0 0; padding-left: 10px; border-left: 3px solid var(--st-wait); }
+.wd-sheet .wd-note.bad { color: var(--text); border-left-color: var(--st-off); }
+.wd-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.wd-facts div { min-width: 0; display: flex; flex-direction: column; }
+.wd-facts small { font-size: 11px; color: var(--text2); }
+.wd-facts b { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.wd-acts { display: flex; gap: 10px; margin-top: 12px; }
+.wd-acts .wd-off { flex: 1; background: #B3261E; color: #fff; }
+.wd-acts .wd-keep { flex: 1; background: var(--card2); color: var(--text); border: 1px solid var(--edge); }
+
+/* Small screens: the strip stays one compact line, the sheet fits Phone B landscape */
+@media (max-width: 420px) { .wd-long { display: none; } #wd-stripbox { padding: 0 12px 6px; } .wd-strip { padding-left: 12px; gap: 8px; } .wd-off, .wd-keep { padding: 0 13px; } }
+@media (max-height: 520px) {
+  #wd-stripbox { padding-bottom: 4px; }
+  .wd-strip { padding-top: 4px; padding-bottom: 4px; }
+  .wd-st b { font-size: 13px; } .wd-st small { font-size: 11px; }
+  .wd-off, .wd-keep { min-height: 34px; }
+  .wd-sheet { max-height: calc(100vh - 16px); display: flex; flex-direction: column; }
+  .wd-sheet .cn-sheet-head { padding-top: 8px; padding-bottom: 4px; }
+  .wd-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 760px) { #wd-stripbox { padding: 0 28px 8px; } }
+/* Phones: the row stays thin so the Connect page still fits one screen */
+@media (max-width: 759px) {
+  .wd-row { padding-top: 2px; gap: 3px; }
+  .wd-slider button { padding: 6px 2px; font-size: 12px; }
+}
+@media (max-width: 759px) and (max-height: 700px) {
+  .cn-net { padding-top: 2px; padding-bottom: 2px; row-gap: 0; }
+  .wd-slider button { padding: 5px 2px; }
+  .wd-open small { font-size: 11px; }
+}
+
+/* the one VPN line under the slider (owner 14.12. 18:01): who shows which address */
+.wd-vpn { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--text2); font-size: 12.5px; }
+.wd-vpn svg { width: 15px; height: 15px; stroke: var(--pos); flex: none; }
