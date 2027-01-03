@@ -1,0 +1,82 @@
+/* BYTE app · Privacy slider (ui/privacy.js): number of relays with a clear colour, speed and cost, speed filter with two handles */
+#pv-wrap { display: contents; }
+.pv-card { --pv: #FF6B6B; }
+.pv-card.pv-yellow, .pv-badge.pv-yellow { --pv: #F2B53A; }
+.pv-card.pv-green, .pv-badge.pv-green { --pv: #3FD68F; }
+.pv-badge.pv-red { --pv: #FF6B6B; }
+.pv-card.pv-red, .pv-card.pv-yellow, .pv-card.pv-green { border-color: color-mix(in srgb, var(--pv) 55%, var(--edge)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--pv) 25%, transparent), var(--shadow); }
+.pv-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 6px 0 2px; }
+.pv-num { font-size: 40px; font-weight: 800; line-height: 1; color: var(--pv); font-variant-numeric: tabular-nums; min-width: 1.2ch; }
+.pv-unit { font-size: 15px; color: var(--text2); margin-right: auto; }
+.pv-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; font-weight: 700; font-size: 14px; color: var(--text);
+  background: color-mix(in srgb, var(--pv) 18%, var(--card)); border: 1px solid color-mix(in srgb, var(--pv) 60%, var(--edge)); }
+.pv-badge i { width: 12px; height: 12px; border-radius: 50%; background: var(--pv); box-shadow: 0 0 10px var(--pv); flex: none; }
+.pv-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 36px; margin: 8px 0 0; background: transparent; outline: none; touch-action: pan-y; }
+.pv-slider::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; border: 1px solid var(--edge);
+  background: linear-gradient(90deg, #FF6B6B 0 5%, #F2B53A 5% 25%, #3FD68F 25% 100%); }
+.pv-slider::-moz-range-track { height: 12px; border-radius: 99px; border: 1px solid var(--edge); background: linear-gradient(90deg, #FF6B6B 0 5%, #F2B53A 5% 25%, #3FD68F 25% 100%); }
+.pv-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 3px solid #fff; background: var(--pv); box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+.pv-slider::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #fff; background: var(--pv); }
+.pv-slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--current); outline-offset: 2px; }
+.pv-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin: 2px 2px 6px; }
+.pv-pos { position: relative; height: 18px; margin: 2px 15px 6px; }
+.pv-pos span { position: absolute; top: 0; transform: translateX(-50%); }
+.pv-scale .pv-r { color: #FF8A8A; } .pv-scale .pv-y { color: #F2B53A; } .pv-scale .pv-g { color: #3FD68F; }
+.pv-line { padding: 6px 0; }
+.pv-line b { display: block; font-size: 14px; }
+.pv-line small { display: block; color: var(--text2); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+.pv-line small b { display: inline; font-size: inherit; color: var(--text); }
+.pv-warn { color: #FF8A8A !important; }
+/* two handles on one track: two range inputs on top of each other, only the thumbs take the pointer */
+.pv-range { position: relative; height: 36px; margin-top: 6px; }
+.pv-range::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 12px; border-radius: 99px; border: 1px solid var(--edge);
+  background: linear-gradient(90deg, var(--card2) 0 var(--lo), var(--va) var(--lo) var(--hi), var(--card2) var(--hi) 100%); }
+.pv-range input { position: absolute; inset: 0; width: 100%; height: 36px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; pointer-events: none; outline: none; }
+.pv-range input::-webkit-slider-runnable-track { height: 12px; background: transparent; }
+.pv-range input::-moz-range-track { background: transparent; }
+.pv-range input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 28px; height: 28px; margin-top: -8px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: 0 4px 12px rgba(0, 0, 0, .3); cursor: pointer; }
+.pv-range input::-moz-range-thumb { pointer-events: auto; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); cursor: pointer; }
+.pv-card .pv-what { margin: -4px 0 6px; font-size: 12.5px; color: var(--text2); }
+/* 14.12. (owner 18:19): three plain choices with the recommended one marked, the dot every connection shows, the ask sheet */
+.pv-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pv, #FF6B6B); box-shadow: 0 0 8px var(--pv, #FF6B6B); flex: none; vertical-align: middle; margin: 0 5px 1px 0; }
+.pv-dot.pv-red { --pv: #FF6B6B; } .pv-dot.pv-yellow { --pv: #F2B53A; } .pv-dot.pv-green { --pv: #3FD68F; }
+.pv-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.pv-top h2 { margin: 0; }
+.pv-top .pv-what { margin: 2px 0 0; }
+.pv-choices { display: grid; gap: 8px; margin: 4px 0 10px; }
+.pv-choice { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--card2); color: var(--text); cursor: pointer; font: inherit; }
+.pv-choice .pv-dot { width: 14px; height: 14px; margin: 0; }
+.pv-choice .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pv-choice b { font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pv-choice small { color: var(--text2); font-size: 12.5px; line-height: 1.35; }
+.pv-choice.pv-red { --pv: #FF6B6B; } .pv-choice.pv-yellow { --pv: #F2B53A; } .pv-choice.pv-green { --pv: #3FD68F; }
+.pv-choice.on { border-color: color-mix(in srgb, var(--pv) 70%, var(--edge)); background: color-mix(in srgb, var(--pv) 14%, var(--card2)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--pv) 35%, transparent); }
+.pv-rec { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #3FD68F; color: #06251a; }
+.pv-rec svg { width: 11px; height: 11px; stroke: #06251a; }
+.pv-pos .pv-mark { font-weight: 800; }
+.pv-pos .pv-mark small { display: block; line-height: 1; margin-top: -1px; }
+.pv-pos .pv-mark small svg { width: 10px; height: 10px; stroke: #3FD68F; }
+.pv-note small b { display: inline; }
+details.pv-more { margin-top: 4px; }
+details.pv-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--text2); }
+details.pv-more > summary::-webkit-details-marker { display: none; }
+details.pv-more > summary svg { width: 16px; height: 16px; stroke: var(--text2); }
+details.pv-more > summary::after { content: "›"; margin-left: auto; transform: rotate(90deg); transition: transform .15s; font-size: 18px; }
+details.pv-more[open] > summary::after { transform: rotate(-90deg); }
+details.pv-expert > summary { padding: 0; }
+details.pv-expert[open] > summary { margin-bottom: 8px; }
+/* the ask sheet: fewer relays reachable than set */
+.pv-sheet { position: fixed; inset: 0; z-index: 56; background: rgba(8, 16, 28, .58); display: flex; align-items: flex-end; justify-content: center; padding: 14px; animation: fade .18s ease-out; }
+.pv-ask { width: 100%; max-width: 420px; border-radius: 24px; padding: 16px; animation: enter .22s cubic-bezier(.2, .8, .2, 1); }
+.pv-ask-head { display: flex; align-items: center; gap: 12px; }
+.pv-ask-head .pv-dot { width: 18px; height: 18px; margin: 0; }
+.pv-ask-head .t { display: flex; flex-direction: column; gap: 3px; }
+.pv-ask-head b { font-size: 15px; }
+.pv-ask-head small { color: var(--text2); font-size: 12.5px; line-height: 1.35; }
+.pv-ask-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.pv-ask-list { flex-direction: column; align-items: stretch; }
+.pv-ask-list .chip { justify-content: flex-start; }
+.pv-ask-acts .chip { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; font-size: 14px; }
+.pv-ask-acts .chip .pv-dot { margin: 0; }
+.pv-ask-acts .chip svg { width: 15px; height: 15px; }
+.pv-ask-head .t .pv-why { font-size: 12px; opacity: .78; line-height: 1.3; }
