@@ -1,0 +1,64 @@
+/* BYTE app · Settings: short overview and sub pages, one calm column, round icons, glass cards. Loaded after layout.css. */
+.hub-card { padding: 2px 16px; margin: 12px 0; }
+.hub-card .row { padding: 9px 0; min-height: 52px; }
+.hub-card h2 { margin: 12px 0 4px; }
+.hub-card .row[data-push], .hub-card .row[data-od-open], .hub-card .row[data-od-add], .hub-card .row[data-rt-open], .hub-card .row[data-go-cell], .hub-card .row[data-go-names] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hub-card .row[data-push]:active, .hub-card .row[data-od-open]:active, .hub-card .row[data-od-add]:active, .hub-card .row[data-rt-open]:active { opacity: .6; }
+.hub-card .row > svg:last-child { width: 18px; height: 18px; flex: none; opacity: .55; }
+.hub-profile { display: flex; align-items: center; gap: 14px; padding: 12px 18px; margin: 6px 0 12px; transition: opacity .2s, transform .15s; }
+.hub-profile:active { opacity: .7; transform: scale(.99); }
+.hub-profile .t { flex: 1; min-width: 0; }
+.hub-profile .t b { display: block; font-size: 19px; font-weight: 700; }
+.hub-profile .t small { display: block; color: var(--text2); font-size: 12.5px; margin-top: 2px; }
+.hub-profile > svg:last-child { width: 18px; height: 18px; opacity: .55; }
+.hub-avatar { width: 58px; height: 58px; }
+.hub-avatar svg { width: 28px; height: 28px; }
+/* One column in the middle, also on desktop (the old two-column flow made the overview long and uneven) */
+#content[data-page="settings"] > .page, #content[data-page^="set_"] > .page { column-count: 1 !important; max-width: 680px !important; margin-left: auto; margin-right: auto; }
+#content[data-page="settings"] > .page > *, #content[data-page^="set_"] > .page > * { margin-top: 12px; margin-bottom: 0; }
+#content[data-page^="set_"] > .page > .glass { margin-top: 14px; }
+/* Header: "Identity protected" (green only when really true), half = anonymous on BYTE but internet direct */
+.net-shield.i-ok { color: var(--st-on); border-color: color-mix(in srgb, var(--st-on) 45%, var(--edge)); background: color-mix(in srgb, var(--st-on) 10%, var(--card)); filter: none; opacity: 1; }
+.net-shield.i-half { color: #E0A040; border-color: color-mix(in srgb, #E0A040 50%, var(--edge)); background: linear-gradient(90deg, color-mix(in srgb, var(--st-on) 14%, var(--card)) 50%, var(--card) 50%); filter: none; opacity: 1; }
+.net-shield.i-off { color: var(--text2); opacity: .55; filter: grayscale(1); }
+
+/* Mobile data limit slider (Settings > Ways to connect): round glass track and thumb, value pill, one calm block, no sideways scroll at 360 px */
+.wp-limit .t { min-width: 0; flex: 1; }
+.wp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 4px; flex-wrap: wrap; }
+.wp-val { display: inline-block; padding: 7px 16px; border-radius: 99px; font-weight: 800; font-size: 17px; color: #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: 0 6px 14px color-mix(in srgb, var(--main) 30%, transparent); white-space: nowrap; }
+.wp-used { font-size: 14px; font-weight: 600; color: var(--text); min-width: 0; }
+.wp-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 36px; margin: 2px 0 0; background: transparent; outline: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+.wp-slider::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; border: 1px solid var(--edge); background: linear-gradient(90deg, var(--vaf), var(--vbf)) 0 / var(--p) 100% no-repeat, var(--card2); }
+.wp-slider::-moz-range-track { height: 12px; border-radius: 99px; border: 1px solid var(--edge); background: var(--card2); }
+.wp-slider::-moz-range-progress { height: 12px; border-radius: 99px; background: linear-gradient(90deg, var(--vaf), var(--vbf)); }
+.wp-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
+.wp-slider::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: 0 4px 12px rgba(0, 0, 0, .3); }
+.wp-slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--current); outline-offset: 2px; }
+.wp-marks { display: flex; justify-content: space-between; gap: 2px; font-size: 10.5px; color: var(--text3); }
+.wp-marks span { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; }
+.wp-marks span:first-child { text-align: left; }
+.wp-marks span:last-child { text-align: right; }
+.wp-marks span.on { color: var(--text); font-weight: 700; }
+/* a 360 px phone has no room for seven marks («100 MB500 MB 1 GB …» ran into each other, phone B 23.12.2026, task 4c8f):
+   only the first, the chosen and the last mark show, the others keep their place */
+@media (max-width: 420px) {
+  .wp-marks span { font-size: 10px; overflow: visible; }
+  .wp-marks span:not(.on):not(:first-child):not(:last-child) { visibility: hidden; }
+}
+.wp-paused { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 14px; border-radius: 18px; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--text); border: 1px solid color-mix(in srgb, #E0A040 55%, var(--edge)); background: color-mix(in srgb, #E0A040 14%, var(--card)); }
+.wp-paused svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: #E0A040; }
+
+/* Settings > Apps (ui/apps.js): an app asks = its rights as a short list, allow / decline as two round buttons */
+.ap-row .t { min-width: 0; }
+.ap-rights { margin: 4px 0 0; padding: 0 0 0 14px; font-size: 12.5px; line-height: 1.45; opacity: .8; }
+.ap-rights li { margin: 0; }
+.ap-acts { display: flex; gap: 8px; flex: none; align-self: center; }
+.ap-ok svg { stroke: var(--ok, #5BE0D0); }
+.ap-no svg, .ap-sure svg { stroke: var(--bad, #ff7a7a); }
+.ap-sure-row { background: rgba(255,122,122,.08); border-radius: 14px; margin: 2px 0 8px; }
+.ap-sure-row small { white-space: normal; line-height: 1.35; }
+.ap-link .chip { flex: none; }
+/* 0b7f: a row with its chips under the text, so a long label or sentence never squeezes next to three chips (360 px) */
+.hub-card .row.hub-stack { flex-wrap: wrap; }
+.hub-card .row.hub-stack .t { flex-basis: 100%; }
+.hub-card .row.hub-stack .chips { margin-top: 2px; }

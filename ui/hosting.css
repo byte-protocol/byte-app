@@ -1,0 +1,73 @@
+/* BYTE app · Hosting (one web site with its own name.byte) and the site view of the Browser (hosting.js) */
+.ho { max-width: 560px; margin: 0 auto; }
+/* How easy hosting is (owner 14.12. 18:00): three steps with icons, one line under them */
+.ho-how { text-align: center; }
+.ho-steps { display: flex; align-items: flex-start; justify-content: center; gap: 6px; }
+.ho-step { flex: 1; min-width: 0; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ho-step .round { width: 48px; height: 48px; }
+.ho-step svg { width: 22px; height: 22px; }
+.ho-step b { font-size: 12.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; max-width: 100%; }   /* name.byte/app/… breaks instead of running over the card (360 px, task 909d) */
+.ho-steps > i { flex: none; margin-top: 15px; }
+.ho-steps > i svg { width: 16px; height: 16px; stroke: var(--text3); }
+.ho-how small { display: block; margin-top: 10px; color: var(--text2); font-size: 13px; font-weight: 600; }
+.ho-pkgcard { display: flex; align-items: center; gap: 16px; transition: border-color .25s, box-shadow .25s; }
+.ho-pkgcard.ok { border-color: color-mix(in srgb, var(--current) 60%, var(--edge)); }
+.ho-picks { display: flex; gap: 10px; flex: none; }
+.ho-pick { width: 54px; height: 54px; cursor: pointer; }
+.ho-pick svg { width: 24px; height: 24px; }
+.ho-pkg { min-width: 0; flex: 1; }
+.ho-pkg b { display: block; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 420px) { .ho-pkg b { white-space: normal; overflow-wrap: anywhere; } }   /* a phone: the title wraps instead of «Your finis…» (task 909d) */
+.ho-pkg small { display: block; color: var(--text2); font-size: 12.5px; margin-top: 2px; }
+.ho-bad { color: #FF8A8A; white-space: normal !important; }
+.ho-name { display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 18px; border-radius: 99px; background: var(--card); border: 1px solid var(--edge); }
+.ho-name:focus-within { border-color: var(--main); }
+.ho-name svg { width: 22px; height: 22px; stroke: var(--text2); flex: none; }
+.ho-name input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: inherit; font: inherit; font-size: 18px; font-weight: 600; text-align: right; }
+.ho-name span { font-size: 18px; font-weight: 600; color: var(--text2); }
+.ho-line { font-size: 12.5px; color: var(--text2); padding: 8px 6px 0; display: flex; align-items: center; gap: 6px; min-height: 22px; }
+.ho-line svg { width: 15px; height: 15px; stroke: var(--pos); flex: none; }
+.ho-mine { margin-top: 8px; }
+.ho-gobox { margin: 6px 0 4px; }
+.ho-gobox .round[disabled] { opacity: 1; background: #5D6478; box-shadow: none; }
+.ho-bar { width: 220px; margin: 10px auto 0; }
+.ho-bar[hidden] { display: none; }
+.ho-note { display: block; color: var(--text3); font-size: 12px; margin-top: 8px; }
+.ho-err { color: #FF8A8A; font-size: 13px; min-height: 18px; margin-top: 4px; }
+.ho-sites .row { width: 100%; text-align: left; }
+.ho-sites .row > svg:last-child { width: 18px; height: 18px; stroke: var(--text2); }
+
+/* Browser: ByteSearch or the internet (through a gateway), and the way a page came */
+.fd-top { display: flex; gap: 8px; align-items: center; }
+.fd-top > .fd-field { flex: 1; min-width: 0; }
+.fd-top > .fd-sug { left: 76px; }
+.fd-scope { display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: 22px; flex: none; }
+.fd-scope button { width: 52px; height: 25px; border-radius: 99px; display: grid; place-items: center; opacity: .5; transition: background .2s, opacity .2s; }
+.fd-scope button.on { background: var(--card2); opacity: 1; box-shadow: inset 0 0 0 1px var(--edge-light); }
+.fd-scope img { width: 18px; height: 18px; }
+.fd-scope svg { width: 18px; height: 18px; stroke: var(--text); }
+.fd-way { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 6px; border-radius: 99px; font-weight: 600; color: var(--text); background: var(--card2); border: 1px solid var(--edge); }
+.fd-way img, .fd-way svg { width: 14px; height: 14px; stroke: var(--text); }
+.fd-way.byte { border-color: color-mix(in srgb, var(--current) 55%, var(--edge)); }
+.fd-way.gw { border-color: color-mix(in srgb, var(--main) 60%, var(--edge)); }
+.fd-way.none { color: #FF8A8A; }
+.fd-wayline { font-size: 12px; color: var(--text3); }
+
+/* the site itself: a sandboxed frame without any access to the app */
+.page-frame.site-box { padding: 0; overflow: hidden; display: flex; height: calc(100vh - 230px); height: calc(100dvh - 230px); min-height: 300px; }   /* vh first: Android WebView 97 knows no dvh */
+.site-frame { flex: 1; width: 100%; height: 100%; border: 0; border-radius: inherit; background: #fff; }
+.site-loading { opacity: .6; }
+
+/* wide but low screens (Phone B landscape 800x360): cards left, the round button right, no scrolling */
+@media (max-height: 480px) and (min-width: 640px) {
+  .ho { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) 180px; column-gap: 16px; align-items: center; }
+  .ho > .card { grid-column: 1; margin: 6px 0; padding: 10px 14px; }
+  .ho > .ho-gobox { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .ho > .ho-sites { grid-column: 1 / -1; }
+  .ho-pick { width: 46px; height: 46px; }
+  .ho-name { height: 46px; }
+  .ho-gobox .round.large { width: 84px; height: 84px; }
+}
+/* 0b7f: the third step shows the name on one line and .byte under it, so «yourname.byte» never breaks mid-word */
+.ho-step .ho-tld { display: block; font-weight: 500; color: var(--text2); }
+@media (max-width: 420px) { .ho-pkgcard { flex-direction: column; align-items: stretch; gap: 10px; } .ho-picks { justify-content: center; } .ho-pkg { text-align: center; } }

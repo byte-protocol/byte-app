@@ -1,0 +1,50 @@
+/* BYTE app · Contacts (ui/contacts.js): round pictures, online dot, request rows. Same variables as the rest of the app. */
+.ct-av { display: grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; border: 1.2px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--main) 25%, transparent); }
+.ct-av img { width: 100%; height: 100%; object-fit: cover; }
+.ct-letter { color: #fff; font-weight: 700; background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.ct-prof .ct-av { margin: 0 auto; }
+.ct-wrap { position: relative; display: inline-block; }
+.ct-dot { position: absolute; right: 2px; bottom: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--text3); border: 2px solid var(--bg, #fff); }
+.ct-dot.on { background: #2fbf71; }
+.ct-dot.inline { position: static; display: inline-block; width: 9px; height: 9px; border-width: 0; vertical-align: middle; }
+.ct-me { padding-top: 10px; padding-bottom: 10px; margin-top: 4px; }
+.ct-me .row { gap: 12px; }
+.ct-req { gap: 8px; }
+.ct-req .ct-av { margin-right: 4px; }
+/* my own request (0.44): the state line gets the full width, the buttons go below it (on a phone the line was squeezed
+   into a narrow column next to «Try now» and «Withdraw») */
+.ct-req.ct-out-row, .ct-req.ct-ans-row { flex-wrap: wrap; }
+.ct-req.ct-out-row .t, .ct-req.ct-ans-row .t { flex: 1 1 calc(100% - 60px); min-width: 0; }
+.ct-req.ct-out-row .ct-out-acts, .ct-req.ct-ans-row .ct-out-acts { flex: 1 1 100%; display: flex; gap: 8px; justify-content: flex-end; }
+/* my yes / no that did not go out yet, on the contact's card (task 4de8) */
+.ct-prof-ans { text-align: left; margin: 10px 0 4px; }
+.ct-out-underway { color: var(--text2); }
+.ct-out-delivered { color: var(--current, #3ad07a); }
+.ct-out-failed, .ct-ans-failed { color: #ff8a7a; }
+.ct-ans-underway { color: var(--text2); }
+.ct-ic { padding: 8px; width: 38px; height: 38px; display: grid; place-items: center; }
+.ct-ic svg { width: 18px; height: 18px; }
+.ct-grid { grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
+.ct-grid .device small { color: var(--text3); font-size: 11px; }
+.ct-ways { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 2px; }
+.ct-prof .actions { margin: 14px 4px 10px; }
+.ct-phone { display: block; color: var(--text3); }
+@media (max-width: 699px) { .ct-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 700px) { .ct-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } }
+#ct-name, #ct-code { padding: 11px 16px; border-radius: 99px; border: 1px solid var(--edge); background: var(--card); color: var(--text); font: inherit; font-size: 15px; outline: 0; }
+#ct-name { text-align: center; font-weight: 600; }
+.ct-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ct-call { padding: 4px 10px; font-size: 13px; }
+.ct-call .i { width: 15px; height: 15px; vertical-align: -3px; }
+.ct-route { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+
+/* Friend request with a price, «Visible» nearby (owner 14.12.2026 18:50) */
+.ct-vis { gap: 10px; margin-bottom: 6px; }
+.ct-vis > svg { width: 20px; height: 20px; flex: none; opacity: .8; }
+.fr-paid { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 12px; }
+.fr-paid svg { width: 13px; height: 13px; }
+.fr-off { color: var(--warn); }
+/* Friend request price (owner 15.12. 19:24): presets 1 MB-1 GB stay on one line, the free field like the @name search */
+.fr-price .chip { white-space: nowrap; }
+#fr-own { padding: 11px 14px; border-radius: 99px; border: 1px solid var(--edge); background: var(--card); color: var(--text); font: inherit; font-size: 15px; }

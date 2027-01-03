@@ -1,0 +1,73 @@
+/* BYTE app · Shares (glass, round, no sideways scrolling) */
+.sh-top { margin: 4px 0 8px; }
+.sh-add { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 99px; }
+.sh-add .input-field { flex: 1; min-width: 0; border: 0; background: transparent; }
+.sh-tabs { margin: 10px 0; }
+.sh-row { width: 100%; text-align: left; }
+.sh-row .t { min-width: 0; overflow-wrap: anywhere; }
+.sh-vis { color: var(--text2); display: grid; place-items: center; }
+.sh-vis svg { width: 18px; height: 18px; }
+.tile.sh-icon { overflow: hidden; }
+.tile.sh-icon img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; display: block; }
+.tile.sh-icon.big { width: 64px; height: 64px; }
+.tile.sh-icon.big svg { width: 30px; height: 30px; }
+.sh-gap { height: 110px; }
+.sh-fab { position: fixed; right: 22px; bottom: calc(100px + var(--sab)); z-index: 6; width: 72px; height: 72px; }
+.sh-fab svg { width: 34px; height: 34px; }
+@media (min-width: 900px) { .sh-fab { bottom: 28px; } }
+.sh-pick { display: flex; justify-content: space-around; margin: 8px 0 4px; }
+.sh-pick label.action { cursor: pointer; }
+.sh-field { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+textarea.sh-field { resize: none; font: inherit; }
+.sh-iconrow { display: flex; align-items: center; gap: 14px; }
+.sh-iconrow small { color: var(--text2); font-size: 12.5px; min-width: 0; }
+.sh-thumb { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+.sh-vis-chips .chip { font-size: 13px; padding: 10px 4px; }
+.sh-rights { display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; }
+.sh-rights input { width: 22px; height: 22px; flex: none; margin-top: 2px; accent-color: var(--main); }
+.sh-done { display: block; margin: 18px auto 4px; }
+.sh-done[disabled] { opacity: .5; }
+.sh-err { color: var(--error); font-size: 14px; }
+.sh-bar { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; border: 1px solid var(--edge); }
+.sh-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--vaf), var(--vbf)); transition: width .2s; }
+.sh-head { display: flex; gap: 14px; align-items: center; }
+.sh-head .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sh-head .t b { font-family: var(--title); font-size: 18px; display: block; }
+.sh-head .t small { display: block; color: var(--text2); margin-top: 4px; font-size: 13.5px; }
+.sh-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.sh-playercard { padding: 14px; }
+#sh-player { min-height: 120px; display: grid; place-items: center; text-align: center; }
+#sh-player audio, #sh-player video { width: 100%; max-width: 100%; border-radius: 18px; }
+.sh-image { max-width: 100%; max-height: 60vh; border-radius: 18px; }
+.sh-text { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; font-size: 13.5px; margin: 0; user-select: text; }
+.sh-ready { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
+.sh-ready small, .sh-loading small { color: var(--text2); overflow-wrap: anywhere; }
+.sh-loading { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.sh-file { width: 100%; text-align: left; }
+.sh-file.cur .tile { background: linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.sh-file.cur .tile svg { stroke: #fff; }
+.sh-actions { margin: 6px 0; }
+.sh-actions .action.off { opacity: .45; }
+.sh-sheet .row { width: 100%; text-align: left; }
+.sh-send { margin-top: 12px; }
+.sh-note { font-size: 12.5px; color: var(--text2); text-align: center; }
+.sh-field, .sh-add .input-field, #sh-linkout {
+  font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--edge); border-radius: 18px; padding: 12px 14px; outline: none;
+  box-shadow: inset 0 1px 0 var(--edge-light); }
+.sh-field:focus, .sh-add .input-field:focus { border-color: var(--main); }
+#sh-linkout { width: 100%; box-sizing: border-box; border-radius: 99px; }
+.sh-add .input-field { border: 0; background: transparent; box-shadow: none; padding: 8px 10px; }
+
+/* Price to view */
+.sh-price { display: inline-flex; align-items: center; gap: 4px; flex: none; align-self: center; padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--vat); background: var(--card2); border: 1px solid var(--edge); white-space: nowrap; }
+.sh-price svg { width: 13px; height: 13px; }
+.sh-price.open { color: var(--valid); }
+.sh-price-chips .chip { font-size: 13px; padding: 10px 4px; }
+.sh-ownprice { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.sh-ownprice .input-field { flex: 1; min-width: 0; }
+.sh-lockedcard { display: flex; flex-direction: column; gap: 12px; }
+.sh-lockrow { display: flex; gap: 12px; align-items: flex-start; }
+.sh-lockrow > svg { width: 28px; height: 28px; flex: none; margin-top: 2px; }
+.sh-lockrow b { display: block; font-family: var(--title); font-size: 16px; }
+.sh-lockrow small { display: block; color: var(--text2); margin-top: 4px; font-size: 13px; line-height: 1.4; }
+.sh-lockedcard .sh-send { align-self: center; padding: 12px 22px; }

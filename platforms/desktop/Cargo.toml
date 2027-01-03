@@ -1,0 +1,34 @@
+[package]
+name = "byte-app"
+version = "0.1.0"
+edition = "2021"
+description = "BYTE app for Windows, Linux and macOS: shared interface (ui/) in the system web view"
+publish = false
+build = "build.rs"
+
+[dependencies]
+wry = "0.57"
+tao = "0.37"
+tiny_http = "0.12.2"   # 0.12.2 carries the thread-pool fix BYTE vendored in 0.12.0 (and closes RUSTSEC-2026-0729/0730)
+ureq = { version = "2", default-features = false, features = ["tls", "gzip"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rust-embed = "8"
+dirs = "6"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+chacha20poly1305 = "0.10"
+hkdf = "0.12"
+hmac = "0.12"
+sha2 = "0.10"
+rand = "0.8"
+hex = "0.4"
+curve25519-dalek = "4"
+if-addrs = "0.13"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"

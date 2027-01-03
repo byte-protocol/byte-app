@@ -1,0 +1,24 @@
+/* BYTE app · file cards in the chat and the «Share file» sheet (ui/files.js): glass, round, one main button per card */
+#fl-cards { display: flex; flex-direction: column; gap: 8px; }
+.fl-card { margin: 2px 0; max-width: 86%; padding: 12px 14px; border-radius: 22px; align-self: flex-start; border-bottom-left-radius: 8px; }
+.fl-card.fl-mine { align-self: flex-end; border-bottom-left-radius: 22px; border-bottom-right-radius: 8px; }
+.fl-head { padding: 0; }
+.fl-icon.round { width: 46px; height: 46px; flex: none; }
+.fl-icon.round svg { width: 22px; height: 22px; }
+.fl-head .t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-head .t small { color: var(--text2); font-size: 12.5px; }
+.fl-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.fl-line { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.fl-line .state { align-self: flex-start; white-space: normal; }
+.fl-cost { color: var(--text3); font-size: 11.5px; }
+.fl-foot .chip { display: inline-flex; align-items: center; gap: 6px; }
+.fl-foot .chip svg, .fl-sheet-go .chip svg { width: 16px; height: 16px; }
+.fl-bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--text3) 22%, transparent); overflow: hidden; }
+.fl-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--vaf), var(--vbf)); transition: width .4s; }
+.fl-sheet-wrap { position: fixed; inset: 0; z-index: 40; display: grid; place-items: end center; padding: 0 14px calc(96px + var(--sab));
+  background: color-mix(in srgb, var(--deep) 35%, transparent); backdrop-filter: blur(3px); }
+.fl-sheet { width: min(100%, 452px); border-radius: 28px; }
+.fl-who { display: flex; gap: 8px; align-items: flex-start; color: var(--text2); font-size: 13.5px; margin: 12px 0 14px; }
+.fl-who svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.fl-sheet .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fl-sheet-go { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
