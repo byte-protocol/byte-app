@@ -1,0 +1,172 @@
+/* BYTE app · 0.51 new build (owner 15.12. «von scratch, einfacher»): Home (circle + «Internet over BYTE» + «Relay for
+   others»), the Relay page and Settings › Ways to connect. One look for all three: glass cards, a round 3D icon left, name and
+   ONE line, ONE switch right. Classes start with hm- (no rules of the older Connect/Earn pages apply). Loaded last.
+   Icons draw with currentColor: an older Android WebView has no color-mix(), so stroke: var(--text2) became «none» there
+   (Phone C 0.51: empty way icons on Home); a colour that cannot be computed falls back to the inherited text colour. */
+.hm { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.hm > .glass, .hm .glass { margin: 0; }
+:root[data-host="android"] .hm .glass {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .09)), var(--ground); }
+
+/* the round 3D icon (glass ball; coloured while its thing is on) */
+.hm-ball { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 48%), var(--card2);
+  border: 1px solid var(--edge); box-shadow: 0 8px 18px color-mix(in srgb, var(--surface) 18%, transparent), inset 0 1px 0 var(--edge-light);
+  transition: background .3s, box-shadow .3s; }
+.hm-ball svg { width: 23px; height: 23px; stroke: currentColor; color: var(--text2); }
+.hm-ball.on, .hm-card.s-on .hm-ball, .hm-card.s-wait .hm-ball {
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf));
+  border-color: transparent; box-shadow: 0 10px 22px color-mix(in srgb, var(--va) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.hm-ball.on svg, .hm-card.s-on .hm-ball svg, .hm-card.s-wait .hm-ball svg { stroke: #fff; }
+.hm-card.s-na { opacity: .6; }
+
+/* name + one line */
+.hm .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.hm .t b { font-size: 15.5px; font-weight: 700; color: var(--text); }
+.hm .t small { font-size: 12.5px; line-height: 1.35; color: var(--text2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* the Relay page and Ways to connect scroll anyway: their rows may use four lines, so «BYTE devices in the same Wi-Fi are
+   found by…» and «Others reach BYTE through…» are complete on a 360 px phone (phone B 23.12.2026, task 4c8f); the two Home
+   cards keep two lines */
+.hm-sec .t small, .hm-way .t small { -webkit-line-clamp: 4; }
+
+/* Home: the circle with its state, left; title, peers, ways right */
+.hm-top { display: flex; align-items: center; gap: 18px; padding: 16px 18px; border-radius: 32px; }
+.hm-top .cn-frame { width: 112px; margin: 6px; flex: none; }
+.hm-top .connect-label { font-size: 12px; }
+.hm-top .connect-ring { inset: -8px; }
+.hm-top .connect:not(.on) { filter: grayscale(.85); opacity: .75; }
+.hm-topt { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; }
+.hm-topt .cn-title { font-size: 19px; }
+.hm-waysline { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 3px; border-radius: 99px; max-width: 100%;
+  background: transparent; border: 1px dashed var(--edge); color: var(--text2); }
+.hm-waysline small { font-size: 12px; font-weight: 600; margin-left: 3px; white-space: nowrap; }
+.hm-waysline > svg { width: 14px; height: 14px; stroke: currentColor; color: var(--text3); }
+.hm-mini { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); border: 1px solid var(--edge); }
+.hm-mini svg { width: 13px; height: 13px; stroke: currentColor; color: var(--text2); }
+.hm-mini.s-on { background: linear-gradient(140deg, var(--vaf), var(--vbf)); border-color: transparent; }
+.hm-mini.s-on svg { stroke: #fff; }
+.hm-build { text-align: center; font-size: 11px; color: var(--text3); }
+
+/* the two cards on Home: icon + text (tap = details), switch; Internet over BYTE: for whom, two chips under it */
+.hm-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 14px 16px; border-radius: 28px; }
+.hm-open { display: flex; align-items: center; gap: 13px; min-width: 0; padding: 0; background: none; border: 0; color: inherit; cursor: pointer; font: inherit; }
+.hm-open > svg { width: 16px; height: 16px; stroke: currentColor; color: var(--text3); flex: none; margin-left: auto; }
+.hm-wdbox { display: contents; }
+.hm-choice { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-left: 61px; }
+.hm-choice button { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 10px; border-radius: 99px; font-size: 13px; font-weight: 600;
+  background: var(--card2); border: 1px solid var(--edge); color: var(--text2); }
+.hm-choice button svg { width: 15px; height: 15px; stroke: currentColor; }
+.hm-choice button.on { background: linear-gradient(140deg, var(--vaf), var(--vbf)); color: #fff; border-color: transparent; }
+.hm-choice button i { font-style: normal; font-size: 10.5px; opacity: .8; }
+.hm-choice button:disabled { opacity: .45; }
+
+/* sections of the Relay page and of Ways to connect */
+.hm-sec { padding: 14px 16px; border-radius: 28px; display: flex; flex-direction: column; gap: 8px; }
+.hm-sec-h { display: flex; align-items: center; gap: 8px; }
+.hm-sec-h > svg { width: 18px; height: 18px; stroke: currentColor; color: var(--text2); }
+.hm-sec-h b { font-size: 15px; color: var(--text); }
+.hm-sec-h .cn-mini { margin-left: auto; }
+.hm-hint { font-size: 12.5px; color: var(--text2); }
+.hm-row { display: flex; align-items: center; gap: 13px; }
+.hm-row .t { flex: 1; }
+.hm-earn { align-items: center; padding: 16px; }
+.hm .cn-wage { margin: 4px 0 0; }
+
+/* one way = one row: ball with state dot, name + line, (wage), switch */
+.hm-ways { display: flex; flex-direction: column; }
+.hm-way { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--edge); }
+.hm-way:first-child { border-top: 0; }
+.hm-way .t { flex: 1; }
+.hm-way .t b { font-size: 14.5px; }
+.hm-wayball { padding: 0; background: none; border: 0; display: grid; }
+.hm-way .cn-ball { width: 40px; height: 40px; }
+.hm-way.s-na { opacity: .55; }
+.hm-way .cn-ssid { align-self: flex-start; margin-top: 3px; }
+.hm-ways .cn-row-hint, .hm-ways .wp-limit { padding-left: 52px; }
+
+.hm-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 24px; text-align: left; color: inherit; cursor: pointer; width: 100%; }
+.hm-link > svg:first-child { width: 20px; height: 20px; stroke: currentColor; color: var(--text2); flex: none; }
+.hm-link > svg:last-child { width: 16px; height: 16px; stroke: currentColor; color: var(--text3); margin-left: auto; flex: none; }
+.hm-link .t { flex: 1; }
+
+@media (max-width: 420px) {
+  .hm-top { gap: 12px; padding: 12px 14px; }
+  .hm-top .cn-frame { width: 84px; }
+  .hm-topt .cn-title { font-size: 17px; }
+  .hm-card { padding: 12px 14px; }
+  .hm-ball { width: 42px; height: 42px; }
+  .hm-choice { padding-left: 0; }
+}
+@media (min-width: 900px) { .hm-relaypage { max-width: 600px; } }
+
+/* state of a way: coloured ball + dot while it works (green), yellow dot while it waits or something is missing */
+.hm-way.s-on { --dot: var(--st-on); }
+.hm-way.s-on .cn-ball { background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); border-color: rgba(255, 255, 255, .6); }
+.hm-way.s-on .cn-ball svg { stroke: #fff; }
+.hm-way.s-wait, .hm-way.s-warn { --dot: var(--st-wait); }
+.hm-auto { font-size: 12px; font-weight: 600; color: var(--text2); padding: 5px 10px; border-radius: 99px; background: var(--card2); border: 1px solid var(--edge); white-space: nowrap; }
+
+/* Browse (0.53, owner 15.12. 12:36): one field, a quiet link «Search the internet» under the BYTE results, scan as an icon */
+.fd-weblink { display: flex; align-items: center; gap: 8px; width: 100%; margin: 12px 0 4px; padding: 10px 14px; border-radius: 18px;
+  background: transparent; border: 1px dashed var(--edge); color: var(--text); text-align: left; cursor: pointer; font: inherit; font-size: 13.5px; }
+.fd-weblink svg { width: 17px; height: 17px; stroke: currentColor; flex: none; }
+.fd-weblink small { margin-left: auto; color: var(--text2); font-size: 12px; white-space: nowrap; }
+.fd-weblink span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip.fd-icon { padding-left: 10px; padding-right: 10px; }
+
+/* Relay page: where your BYTE come from + the round reward (ui/payout.js, task fe48) */
+.po-rows, .po-sum { display: flex; flex-direction: column; gap: 6px; }
+.po-sum { border-top: 1px solid var(--edge); padding-top: 8px; }
+.po-row { display: flex; align-items: center; gap: 10px; }
+.po-row .t { flex: 1; min-width: 0; }
+.po-row .t b { display: block; font-size: 14px; color: var(--text); }
+.po-row .t small { display: block; font-size: 12px; color: var(--text2); }
+.po-num { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.po-num.in { color: var(--pos); }
+.po-num.out { color: var(--text2); }
+.po-when { margin-left: auto; font-size: 12px; color: var(--text2); }
+.po-bar { display: flex; height: 26px; border-radius: 13px; overflow: hidden; border: 1px solid var(--edge); font-size: 12px; font-weight: 600; }
+.po-bar span { display: flex; align-items: center; justify-content: center; color: var(--ground); }
+.po-st { background: var(--accent); }
+.po-rl { background: var(--current); }
+.po-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text2); }
+.po-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+
+/* 0.106 (task f4c1): nothing on Home is cut on a 360 px phone (phone A 23.12.: «2 direct · 6 in the ne…», «… · with…»,
+   «… · 2026-1…»). The pill wraps instead of an ellipsis, the Relay card line has two rows (earned · what runs through you),
+   the build line stands in two rows. */
+.hm-topt .cn-state { max-width: 100%; }
+.hm-topt .cn-state span { white-space: normal; overflow: visible; text-overflow: clip; text-align: left; line-height: 1.25; }
+.hm-relay .t small { -webkit-line-clamp: 3; }
+/* 0.110 (task b235): the third row of the Relay card («No round paid for 17 h») in the warn colour while nobody certifies rounds */
+.hm-relay.s-stuck .t small { color: var(--warn); }
+.hm-build { display: flex; flex-direction: column; gap: 1px; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; }
+
+/* the Devices sheet behind the pill (0.106): three numbers, the ways with a quality dot and ms, the own devices by name;
+   glass, round, an icon before every word */
+.hm-peers { display: flex; flex-direction: column; gap: 2px; }
+.hm-peers h4 { margin: 12px 0 6px; }
+.hm-pstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.hm-pstat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 8px; border-radius: 20px; min-width: 0;
+  background: var(--card2); border: 1px solid var(--edge); }
+.hm-pstat.s-on { border-color: color-mix(in srgb, var(--va) 45%, var(--edge)); }
+.hm-pstat .hm-mini { width: 32px; height: 32px; }
+.hm-pstat .hm-mini svg { width: 16px; height: 16px; }
+.hm-pstat b { font-size: 20px; font-weight: 700; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hm-pstat small { font-size: 11.5px; color: var(--text2); white-space: nowrap; }
+.hm-pways, .hm-pown { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-pway, .hm-pdev { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 99px; max-width: 100%; min-width: 0;
+  background: var(--card2); border: 1px solid var(--edge); }
+.hm-pway b, .hm-pdev b { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; }
+.hm-pdev b { white-space: normal; overflow-wrap: anywhere; }
+.hm-pway small, .hm-pdev small { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text2); white-space: nowrap; }
+.hm-pdot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); flex: none; }
+.hm-pway.q-good .hm-pdot { background: var(--st-on); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-on) 22%, transparent); }
+.hm-pway.q-ok .hm-pdot { background: var(--st-wait); }
+.hm-pway.q-slow .hm-pdot { background: var(--st-off); }
+.hm-pdev.s-on small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--st-on); }
+.hm-padd { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; }
+.hm-padd svg { width: 16px; height: 16px; }
+.hm-peers .cn-facts { margin: 10px 0 0; display: flex; align-items: center; gap: 6px; }
+.hm-peers .cn-facts svg { width: 14px; height: 14px; flex: none; stroke: currentColor; }

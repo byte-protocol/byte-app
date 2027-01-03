@@ -1,0 +1,20 @@
+/* Profile fields (ui/pfields.js): one card per field, four level chips, what others see */
+.pf-top h2, .pf-result h2 { display: flex; align-items: center; gap: 8px; }
+.pf-top h2 svg, .pf-result h2 svg { width: 22px; height: 22px; }
+.pf-risk { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; padding: 8px 10px; border-radius: 12px; font-size: 13px; line-height: 1.4; background: var(--glass2, rgba(127, 127, 127, .1)); }
+.pf-risk svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.pf-risk.high { color: var(--warn, #b45309); } .pf-risk.medium { color: var(--warn, #b45309); }
+.pf-earned { margin: 4px 0 8px; }
+.pf-field .pf-levels { margin-top: 10px; }
+.pf-field .pf-line { display: block; margin-top: 6px; color: var(--text2); line-height: 1.4; }
+.pf-shown.on { color: var(--text); }
+.pf-sub { margin-top: 10px; } .pf-sub > small { display: block; margin-bottom: 4px; color: var(--text2); }
+.pf-edit { margin-top: 8px; }
+.pf-in { display: block; margin-top: 6px; } .pf-in small { display: block; color: var(--text2); margin-bottom: 2px; }
+.pf-in .field { margin: 0; padding: 10px 14px; }
+.pf .row .field, .pf-look .field { margin: 0; }
+.pf-row { align-items: flex-start; }
+.pf-val { margin-top: 4px; font-size: 15px; word-break: break-word; }
+.pf-pic { margin-top: 6px; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.pf-err { color: var(--warn, #b45309); margin: 8px 0 0; }
+.pf-foot { display: block; margin: 4px 6px 14px; color: var(--text2); line-height: 1.4; }
