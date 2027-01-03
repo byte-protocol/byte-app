@@ -1,0 +1,34 @@
+/* BYTE app · Nicknames @name (ui/nick.js): the handle rows, the @ input, the search hits, the anonymity hint */
+.nk-input { display: flex; align-items: center; gap: 6px; }
+.nk-input .nk-at { font-size: 22px; font-weight: 700; color: var(--text2); line-height: 1; padding-left: 4px; }
+.nk-input .field { flex: 1; min-width: 0; }
+.nk-anon { display: inline-flex; align-items: center; gap: 4px; color: var(--text3); white-space: nowrap; }
+.nk-anon svg { width: 13px; height: 13px; }
+.nk-handle { display: block; margin: 0 0 4px; color: var(--text2); font-size: 14px; }
+.nk-est { color: var(--text3); font-size: 13px; }
+.nk-est svg { width: 13px; height: 13px; vertical-align: -2px; }
+.nk-handle svg { width: 14px; height: 14px; vertical-align: -2px; }
+.nk-hit .chip { flex: none; }
+.nk-hit .ct-av { flex: none; }
+.nk-card .tile svg, .nk-find h2 svg { width: 20px; height: 20px; }
+#nk-q { padding: 11px 14px; border-radius: 99px; border: 1px solid var(--edge); background: var(--card); color: var(--text); font: inherit; font-size: 15px; }
+/* My names (15.12.2026): the main name big, its state in plain words, one sentence, round actions with icons first */
+.nk-main .nk-big { display: flex; align-items: center; gap: 14px; }
+.nk-main .nk-big .tile { width: 56px; height: 56px; border-radius: 50%; flex: none; }
+.nk-main .nk-big .tile svg { width: 28px; height: 28px; }
+.nk-main .nk-big h2 { margin: 0; font-size: 26px; word-break: break-all; }
+.nk-main .nk-big small, .nk-other small { color: var(--text2); }
+.nk-main .nk-big small svg, .nk-other small svg, .nk-state svg, .nk-btns svg { width: 14px; height: 14px; vertical-align: -2px; }
+.nk-state { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 4px; padding: 6px 12px; border-radius: 99px; background: var(--card2); border: 1px solid var(--edge); font-size: 14px; }
+.nk-state.ok { color: var(--valid); }
+.nk-state.warn { color: var(--cheque); }
+.nk-why { margin: 8px 0 12px; color: var(--text2); font-size: 15px; line-height: 1.4; }
+.nk-acts { display: flex; justify-content: space-around; gap: 8px; margin: 6px 0 8px; }
+.nk-act { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; min-width: 0; flex: 1; }
+.nk-act .round { width: 54px; height: 54px; }
+.nk-act .round svg { width: 24px; height: 24px; }
+.nk-act b { font-size: 13px; font-weight: 600; text-align: center; }
+.nk-act:disabled { opacity: .45; cursor: default; }
+.nk-other { flex-wrap: wrap; align-items: flex-start; }
+.nk-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.nk-btns .chip { flex: none; }

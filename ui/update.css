@@ -1,0 +1,35 @@
+/* BYTE app · Settings > Updates (0.85): one glass card, two summary rows (this version · whom you follow), details folded
+   under the chevron. Round icon buttons instead of words; on a narrow screen the buttons wrap under the text instead of
+   squeezing it into a thin column. Loaded after settings.css. */
+.up-card .row { flex-wrap: wrap; row-gap: 8px; }
+.up-card .row .t { flex: 1 1 170px; }
+.up-card .up-acts { display: flex; gap: 8px; align-items: center; margin-left: auto; flex: none; }
+.up-card #up-more-t { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.up-card #up-more-t:active { opacity: .7; }
+.up-ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; padding: 0; flex: none; color: var(--text);
+  background: var(--card); border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--edge-light); cursor: pointer;
+  transition: background .25s, color .25s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.up-ib svg { width: 20px; height: 20px; transition: transform .25s; }
+.up-ib:active { transform: scale(.94); }
+.up-ib:disabled { opacity: .5; }
+.up-ib.open svg { transform: rotate(180deg); }
+.chip.sm { padding: 8px 12px; font-size: 13px; }
+.up-more h3 { font-size: 12px; font-weight: 600; color: var(--text2); letter-spacing: .3px; margin: 14px 0 0; }
+.up-more > .row:first-child { border-top: 1px solid var(--edge); }
+.up-more h3 + .row { border-top: 0; }
+.up-more code.up-fp { font-family: ui-monospace, Consolas, monospace; font-size: .92em; color: var(--text); overflow-wrap: anywhere; }   /* the signing certificate, groups of eight, wraps on 360 dp */
+.up-seg { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
+.up-bad { color: var(--bad, #ff6b6b) !important; }
+.up-warn { background: color-mix(in srgb, var(--bad, #ff6b6b) 10%, transparent); border-radius: 16px; padding: 10px 12px !important; margin: 4px 0; border-top: 0 !important; }
+.up-foot small + small { margin-top: 4px; }
+@media (max-width: 379px) { .up-card .row .t { flex-basis: 140px; } }
+/* A newer version (task 909d, G6): one card at the top, the page under it stays usable; no dark window over everything */
+#up-banner { position: fixed; left: 12px; right: 12px; top: calc(10px + var(--sat)); z-index: 900; display: flex; justify-content: center; pointer-events: none; }
+#up-banner .up-box { pointer-events: auto; width: 100%; max-width: 560px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; text-align: left; box-shadow: 0 10px 32px rgba(0, 0, 0, .35); }
+#up-banner .up-bhead { display: flex; align-items: center; gap: 10px; flex: 1 1 240px; min-width: 0; }
+#up-banner .up-bhead .t { min-width: 0; display: grid; gap: 2px; }
+#up-banner .up-bhead b { font-size: 15px; }
+#up-banner .up-bhead small { display: block; color: var(--text2); font-size: 12.5px; line-height: 1.3; }
+#up-banner .up-bacts { display: flex; gap: 8px; margin-left: auto; flex: none; }
+#up-banner .up-skip { color: var(--text2); }
+@media (max-width: 420px) { #up-banner .up-bacts { margin-left: 0; width: 100%; } #up-banner .up-bacts .chip { flex: 1; } }

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101633">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BYTE">
+<meta name="robots" content="noindex">
+<title>BYTE Web · Testnet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logomark-free.svg">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="veil" aria-hidden="true"><i class="v1"></i><i class="v2"></i></div>
+
+<header id="top">
+  <div class="brand"><img src="icons/logomark-free.svg" alt=""><b>BYTE</b><span class="pill test" id="testnet">TESTNET</span></div>
+  <button class="chip" id="net-chip" data-go="connect"><i class="dot"></i><span id="net-text">…</span></button>
+</header>
+
+<main id="screens">
+  <!-- Start: no profile yet -->
+  <section id="s-welcome" class="screen">
+    <div class="hero glass">
+      <img src="icons/logomark-free.svg" alt="" class="hero-logo">
+      <h1>BYTE on your iPhone</h1>
+      <p class="soft">Web app for the BYTE test network. Works over the internet.</p>
+    </div>
+    <button class="big main" id="btn-create"><svg><use href="#i-plus"/></svg><span>Create profile</span></button>
+    <button class="big" id="btn-restore"><svg><use href="#i-key"/></svg><span>Restore from backup</span></button>
+    <p class="note" id="unsupported" hidden></p>
+  </section>
+
+  <!-- Wallet -->
+  <section id="s-wallet" class="screen">
+    <div class="glass balance">
+      <div class="who"><span class="avatar" id="me-avatar">?</span><span id="me-name">…</span></div>
+      <div class="amount"><span class="number" id="balance">–</span><span class="unit">BYTE</span></div>
+      <div class="soft small">Test balance, no value</div>
+    </div>
+    <div class="row2">
+      <button class="tile" data-go="send"><svg><use href="#i-send"/></svg><span>Send</span></button>
+      <button class="tile" data-go="receive"><svg><use href="#i-receive"/></svg><span>Receive</span></button>
+    </div>
+    <div class="glass backup-card" id="backup-card" hidden>
+      <svg class="ic warn"><use href="#i-shield"/></svg>
+      <div><b>Back up your key</b><div class="soft small">It lives only on this iPhone. Without a backup it is gone with the app.</div></div>
+      <button class="pill-btn" data-go="profile">Back up</button>
+    </div>
+    <h3 class="sub">History</h3>
+    <ul class="list" id="history"></ul>
+  </section>
+
+  <!-- Send -->
+  <section id="s-send" class="screen">
+    <h2><svg class="ic"><use href="#i-send"/></svg>Send</h2>
+    <div class="glass pad">
+      <label class="lbl">To</label>
+      <div class="choices" id="send-to"></div>
+      <label class="lbl">Amount</label>
+      <div class="amount-in"><input id="send-amount" type="number" inputmode="numeric" min="1" step="1" placeholder="0"><span>BYTE</span></div>
+      <div class="quick" id="send-quick"><button>10</button><button>50</button><button>100</button></div>
+      <button class="big main" id="btn-send"><svg><use href="#i-send"/></svg><span>Send</span></button>
+      <p class="result" id="send-result"></p>
+    </div>
+  </section>
+
+  <!-- Receive -->
+  <section id="s-receive" class="screen">
+    <h2><svg class="ic"><use href="#i-receive"/></svg>Receive</h2>
+    <div class="glass pad center">
+      <div class="soft small">Your address</div>
+      <div class="words" id="my-words">…</div>
+      <div class="soft small mono" id="my-check"></div>
+      <button class="big" id="btn-copy-adr"><svg><use href="#i-copy"/></svg><span>Copy address</span></button>
+      <p class="soft small">Others pick you from their list: your name with «web».</p>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <section id="s-chat" class="screen">
+    <h2><svg class="ic"><use href="#i-chat"/></svg>Chat</h2>
+    <div class="choices" id="chat-peers"></div>
+    <div class="glass thread" id="thread"><p class="soft center small">Pick someone above.</p></div>
+    <form id="chat-form" class="chat-in">
+      <input id="chat-text" autocomplete="off" maxlength="2000" placeholder="Message">
+      <button class="round main" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+    </form>
+  </section>
+
+  <!-- Connect -->
+  <section id="s-connect" class="screen">
+    <h2><svg class="ic"><use href="#i-link"/></svg>Connect to the network</h2>
+    <button class="big main" id="btn-connect"><svg><use href="#i-search"/></svg><span>Connect</span></button>
+    <h3 class="sub">Internet &amp; Mobile</h3>
+    <div class="ways" id="ways-net"></div>
+    <h3 class="sub">Direct to devices</h3>
+    <div class="ways" id="ways-direct"></div>
+    <details class="glass pad why">
+      <summary>Why only Internet?</summary>
+      <p>This is the web app. Safari does not let web pages use Bluetooth, Wi-Fi Direct, a hotspot, the microphone in the
+        background or USB. So the iPhone reaches BYTE only over the internet, through a BYTE gateway node. The apps for
+        Android, Windows, Linux and macOS can use all ways.</p>
+      <p id="gw-detail" class="soft small"></p>
+    </details>
+  </section>
+
+  <!-- Profile -->
+  <section id="s-profile" class="screen">
+    <h2><svg class="ic"><use href="#i-user"/></svg>Profiles</h2>
+    <ul class="list" id="profiles"></ul>
+    <button class="big" id="btn-new-profile"><svg><use href="#i-plus"/></svg><span>New profile</span></button>
+    <div class="glass pad">
+      <div class="head"><svg class="ic warn"><use href="#i-shield"/></svg><b>Backup</b></div>
+      <p class="soft small">Your key is made and kept on this iPhone only. Nobody can restore it for you. Copy the
+        backup code to a safe place (password manager, paper). Whoever has the code controls this profile.</p>
+      <button class="big" id="btn-backup"><svg><use href="#i-key"/></svg><span>Show backup code</span></button>
+      <div class="code" id="backup-code" hidden></div>
+      <button class="big" id="btn-backup-copy" hidden><svg><use href="#i-copy"/></svg><span>Copy code</span></button>
+    </div>
+    <div class="glass pad">
+      <div class="head"><svg class="ic"><use href="#i-phone"/></svg><b>Add to Home Screen</b></div>
+      <p class="soft small" id="install-hint">In Safari: tap <b>Share</b>, then <b>Add to Home Screen</b>. BYTE then opens like an app.</p>
+    </div>
+    <details class="glass pad">
+      <summary>Details</summary>
+      <p class="soft small mono" id="details"></p>
+      <button class="pill-btn danger" id="btn-delete">Remove this profile from this iPhone</button>
+    </details>
+  </section>
+</main>
+
+<nav id="bar">
+  <button data-go="wallet"><svg><use href="#i-wallet"/></svg><span>Wallet</span></button>
+  <button data-go="chat"><svg><use href="#i-chat"/></svg><span>Chat</span></button>
+  <button data-go="connect"><svg><use href="#i-link"/></svg><span>Connect</span></button>
+  <button data-go="profile"><svg><use href="#i-user"/></svg><span>Profile</span></button>
+</nav>
+
+<!-- dialogs -->
+<div id="sheet" class="sheet" hidden>
+  <div class="glass pad sheet-box">
+    <h3 id="sheet-title"></h3>
+    <p class="soft small" id="sheet-text"></p>
+    <input id="sheet-input" autocomplete="off">
+    <div class="row2"><button class="big" id="sheet-no">Cancel</button><button class="big main" id="sheet-yes">OK</button></div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="4"/><path d="M16 12.5h2M3 9h13a3 3 0 0 0 3-3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.3 10.8l7.4-3.6M8.3 13.2l7.4 3.6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.6-6.4z"/><path d="M11.4 13.6L20 4"/></symbol>
+    <symbol id="i-receive" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.6 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.6-3.6-8.5s1-5.9 3.6-8.5z"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9.5a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9 16.4a4 4 0 0 1 6 0"/><circle cx="12" cy="19.4" r=".8"/></symbol>
+    <symbol id="i-cell" viewBox="0 0 24 24"><path d="M5 19v-3M9.5 19v-6M14 19V9M18.5 19V5"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/></symbol>
+    <symbol id="i-hotspot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.3 9.3 0 0 1 0-13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 10v4h3.5L12 18V6L7.5 10zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 3v14M9 6l3-3 3 3M7.5 10v2.5l4.5 3M16.5 9v2.5l-4.5 3"/><circle cx="12" cy="19" r="2"/></symbol>
+    <symbol id="i-sms" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-5 4v-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></symbol>
+  </defs>
+</svg>
+<script src="ed25519.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

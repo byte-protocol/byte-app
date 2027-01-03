@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.bytenet.app"><!-- versionCode/versionName are set by build.sh from APP_VERSION_NAME in byte-mesh/mesh/update.py (aapt2 ignores its version options when the attributes are written here) -->
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- BYTE hotspot (HotspotManager.java): scan, Wi-Fi suggestions, local-only hotspot, network request for one hotspot -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Permission dialog on first start (Connection.java): microphone, Bluetooth, nearby devices, notifications -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- way «Phone call»: place the call, see when it is up, end it, loudspeaker for the tones (asked only when the way is switched on) -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Whole device over BYTE (ByteVpnService.java): notification while on; VPN apps may run it in the foreground -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" />
+    <!-- BYTE Core keeps the node alive while the BYTE App is in front (NodeService.java, one quiet notification) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- BYTE Core: the node must come back after the phone killed it (NodeKeeper.java, release watch run 24): the system
+         dialog for the battery exemption once, and the keeper job kept across reboots -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <application android:label="BYTE" android:icon="@mipmap/ic_byte" android:roundIcon="@mipmap/ic_byte"
+        android:theme="@style/Byte" android:allowBackup="false" android:usesCleartextTraffic="true"
+        android:extractNativeLibs="true"><!-- the node's Python (lib/<abi>/libbytepy.so) must lie unpacked in the library folder to run (NodeRunner.java) -->
+        <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- An invitation byte://add/<id>/<secret> (shared over WhatsApp, SMS, mail or scanned with the camera) opens the app
+                 at «Add contact» with the invitation filled in; no server, no web address (owner 14.12.2026) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="byte" android:host="add" />
+                <data android:scheme="byte" android:host="own" />
+            </intent-filter>
+        </activity>
+        <!-- After an update Android replaced this package: the new version opens itself again and says so (task a256) -->
+        <receiver android:name=".UpdateRestart" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <!-- BYTE Core only: the node's foreground service (the phone must not kill the core while an app on top is in front) -->
+        <service android:name=".NodeService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <!-- BYTE Core only: every 15 minutes and after a reboot, starts the node again when the phone killed it (NodeKeeper.java) -->
+        <service android:name=".NodeKeeper" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Whole device over BYTE: TUN + user-space TCP bridge to the node's SOCKS5 entry (see WHOLE-DEVICE-ANDROID.md) -->
+        <service android:name=".ByteVpnService" android:exported="false" android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="systemExempted">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
