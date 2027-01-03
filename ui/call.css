@@ -1,0 +1,39 @@
+/* BYTE app · Calls (call.js): the call button at a device, the call screen over everything (incoming, calling, in a call).
+   Same glass balls as the Connect page; green = accept, red = decline / hang up (status colours of layout.css). */
+
+.cl-btn { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0 !important; border-radius: 50%; flex: none; }
+.cl-btn svg { width: 18px; height: 18px; }
+
+.cl-screen { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px;
+  background: color-mix(in srgb, var(--ground) 72%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  animation: cl-in .25s ease-out; }
+@keyframes cl-in { from { opacity: 0; } }
+.cl-card { width: min(100%, 380px); padding: 34px 22px 26px; border-radius: 30px; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.cl-who { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.cl-who b { font-size: 24px; font-weight: 650; margin-top: 12px; }
+.cl-line { font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
+.cl-who small { font-size: 13px; color: var(--text2); line-height: 1.4; max-width: 300px; }
+.cl-avatar { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf));
+  border: 1px solid rgba(255, 255, 255, .6); box-shadow: var(--shadow), 0 0 0 0 color-mix(in srgb, var(--va) 40%, transparent); }
+.cl-avatar svg { width: 46px; height: 46px; stroke: #fff; }
+.s-incoming .cl-avatar, .s-calling .cl-avatar, .s-ringing .cl-avatar { animation: cl-pulse 1.6s ease-out infinite; }
+@keyframes cl-pulse { 70% { box-shadow: var(--shadow), 0 0 0 22px transparent; } 100% { box-shadow: var(--shadow), 0 0 0 0 transparent; } }
+.s-ended .cl-avatar { filter: grayscale(.7); opacity: .7; }
+
+.cl-acts { display: flex; justify-content: center; gap: 44px; min-height: 92px; }
+.cl-act { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cl-act b { font-size: 13.5px; font-weight: 600; color: var(--text2); }
+.cl-ball { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 46%), var(--card2);
+  border: 1px solid var(--edge); box-shadow: var(--shadow), inset 0 1px 0 var(--edge-light); transition: transform .15s; }
+.cl-ball svg { width: 28px; height: 28px; stroke: var(--text); }
+.cl-act:active .cl-ball { transform: scale(.93); }
+.cl-act.good .cl-ball { background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 42%, transparent 62%), linear-gradient(140deg, #4FE39B, #14925A); border-color: rgba(255, 255, 255, .6); }
+.cl-act.bad .cl-ball { background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .45), rgba(255, 255, 255, .05) 42%, transparent 62%), linear-gradient(140deg, #F0636A, #B3262E); border-color: rgba(255, 255, 255, .5); }
+.cl-act.on .cl-ball { background: var(--text); }
+.cl-act.on .cl-ball svg { stroke: var(--ground); }
+.cl-act.good .cl-ball svg, .cl-act.bad .cl-ball svg { stroke: #fff; }
+.s-incoming .cl-act.good .cl-ball { animation: cl-nudge 1.2s ease-in-out infinite; }
+@keyframes cl-nudge { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .cl-avatar, .cl-act .cl-ball { animation: none !important; } }
