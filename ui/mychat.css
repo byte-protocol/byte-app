@@ -1,0 +1,39 @@
+/* BYTE app · own device names, chat states, invitation (ui/mychat.js, owner 14.12.2026) */
+.dn-av { display: inline-grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--main) 22%, transparent); color: var(--text); }
+.dn-av svg { width: 55%; height: 55%; }
+.dn-row { gap: 10px; margin-top: 10px; }
+.dn-row .t { flex: 1; min-width: 0; }
+.dn-in { width: 100%; box-sizing: border-box; }
+.dn-ic { width: 44px; height: 44px; flex: none; }
+.dn-me { color: var(--current, var(--main)); }
+
+.mc-line { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--text3); font-size: 11px; margin-top: 3px; text-align: right; }
+.mc-route { display: inline-flex; align-items: center; gap: 4px; }   /* the route's dot with its word: «direct», «3 relays» (task 4c8f) */
+.mc-st { display: inline-flex; gap: 4px; align-items: center; }
+.mc-st .i { width: 13px; height: 13px; }
+.mc-st.ok, .mc-st.read { color: var(--current, var(--text2)); }
+.mc-st.bad { color: #ff6b6b; }
+.mc-retry { border: 0; border-radius: 99px; padding: 3px 10px; font: inherit; font-size: 11px; cursor: pointer; background: color-mix(in srgb, #ff6b6b 22%, transparent); color: var(--text); }
+
+.inv-card h2 { display: flex; gap: 8px; align-items: center; }
+.inv-card small { display: block; margin-top: 8px; }
+.inv-make { margin-top: 4px; }
+.inv-qr { background: #fff; padding: 12px; border-radius: 20px; line-height: 0; width: max-content; margin: 6px auto 10px; }
+.inv-card textarea { width: 100%; box-sizing: border-box; resize: none; font-size: 12px; word-break: break-all; border-radius: 14px; }
+.inv-acts { display: flex; gap: 22px; justify-content: center; margin-top: 10px; }
+.inv-acts .action { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--text2); }
+.inv-acts .round { width: 52px; height: 52px; }
+.inv-paste { width: 44px; height: 44px; flex: none; }
+.wallet-more .row { cursor: pointer; padding: 8px 0; }
+.wallet-more .row + .row { border-top: 1px solid var(--edge); }
+
+/* Earn, 14.12.: each its own card (the old one-row hero rules lived here too and squeezed the numbers of connect.css
+   into «2,2…»: gone since 0.37, the Earn head is in connect.css) */
+.cn-earn .cn-sec + .cn-sec { margin-top: 14px; }
+.cn-earn-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.cn-earn-ic svg { width: 24px; height: 24px; }
+.cn-bhint { display: block; margin-top: 8px; }
+.cn-fees { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.cn-fees > span { font-size: 13px; color: var(--text2); margin-right: auto; }
+.cn-wdsec .cn-wdbox { padding-left: 0; }
+.cn-share .cn-bhint { padding-left: 0; }
