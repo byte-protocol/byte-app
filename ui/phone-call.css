@@ -1,0 +1,12 @@
+/* BYTE app · way «Phone call»: the sheet over the Connect page (ui/phone-call.js); the round button uses connect.css */
+.pc-call { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 6px 0 2px; border-radius: 14px; background: rgba(127, 127, 127, 0.1); }
+.pc-call span { display: flex; flex-direction: column; min-width: 0; }
+.pc-call small { opacity: 0.7; }
+.pc-call .cn-pdot { flex: none; }
+.pc-picks { max-height: 34vh; overflow: auto; }
+.pc-picks .pc-pick { min-width: 0; text-align: left; }
+.pc-picks .pc-pick small { opacity: 0.65; font-variant-numeric: tabular-nums; }
+.pc-none { display: block; opacity: 0.7; padding: 4px 2px; }
+#pc-number { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.pc-call.s-on .cn-pdot { background: var(--st-on); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-on) 22%, transparent); }
+.pc-call.s-wait .cn-pdot, .pc-call.s-warn .cn-pdot { background: var(--st-wait); }
