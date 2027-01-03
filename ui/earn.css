@@ -1,0 +1,172 @@
+/* BYTE app · the Earn tab, the fee card, the Home gear and network card, the request with a first message (draft of
+   1.1.2027, branch ia-five-tabs). Glass, round, 3D, an icon before every word; written for a current engine, the old
+   WebViews get gap / color-mix / aspect-ratio from ui/oldwebview.js. */
+
+/* ---- Earn: two segments under one round switch (the same switch as the Explorer's tabs, ui/explorer.css) ---- */
+.en { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.en > .glass, .en .hm { margin: 0; }
+.en-seg { display: flex; padding: 5px; border-radius: 99px; gap: 4px; flex: none; }
+.en-seg button { flex: 1; min-width: 0; height: 44px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text2); font-size: 14px; font-weight: 600; background: none; border: 0; cursor: pointer; font-family: inherit; transition: background .2s, color .2s; }
+.en-seg button svg { width: 20px; height: 20px; flex: none; stroke: currentColor; }
+.en-seg button.on { color: #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 6px 14px color-mix(in srgb, var(--main) 26%, transparent); }
+.en-stake .stake-card { margin: 0; }
+.en-stake .stk-main { background: none; border: 0; padding: 4px 0 0; }   /* no box inside the card (owner 14:09) */
+.wa-protoreq { padding: 4px 6px 10px; }
+
+/* ---- The fee card: the number stands free in the glass section, no box inside the card (owner 14:09) ---- */
+.cn-feecard { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 0; text-align: center; }
+.cn-fee-label { font-size: 12px; color: var(--text2); letter-spacing: .04em; text-transform: uppercase; }
+.cn-fee-row { gap: 14px; margin: 2px 0 0; }
+.cn-fee-big { display: inline-flex; align-items: baseline; color: var(--text); }
+.cn-fee-sign { font-size: 26px; font-weight: 700; color: var(--pos); margin-right: 2px; line-height: 1; }
+.cn-feecard .cn-wage-in { width: auto; min-width: 2.2ch; max-width: 6.4ch; height: 48px; font-size: 38px; font-weight: 800; text-align: center; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cn-feecard .cn-wage-unit { font-size: 20px; font-weight: 700; color: var(--text2); margin-left: 2px; }
+.cn-feecard .cn-wage-step { width: 44px; height: 44px; font-size: 24px; background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 48%), var(--card2); border: 1px solid var(--edge); box-shadow: 0 6px 14px color-mix(in srgb, var(--surface) 16%, transparent), inset 0 1px 0 var(--edge-light); }
+.cn-fee-example { display: block; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.35; margin-top: 4px; }
+.cn-fee-side { margin-top: 0; }
+.cn-fee-main { display: block; font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.3; }
+.cn-host .cn-fee-sign { color: var(--text2); }
+.cn-feecard .cn-wage-chips { margin-top: 6px; }
+
+/* ---- Home: the gear (Settings) at the top right; the network card ---- */
+.hm-home { position: relative; }
+.hm-gear { position: absolute; top: 10px; right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; padding: 0; border: 1px solid var(--edge); color: var(--text2); cursor: pointer;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 48%), var(--card2); box-shadow: 0 6px 14px color-mix(in srgb, var(--surface) 16%, transparent), inset 0 1px 0 var(--edge-light); }
+.hm-gear svg { width: 20px; height: 20px; stroke: currentColor; }
+.hm-home .hm-top { padding-right: 58px; }
+@media (min-width: 700px) { .hm-gear { display: none; } .hm-home .hm-top { padding-right: 18px; } }   /* the sidebar has Settings */
+.hm-network .hm-ball svg { stroke: currentColor; }
+
+/* ---- A request with a short first message (draft) ---- */
+.ct-req-msg { flex-wrap: wrap; }
+.ct-req-msg .t { flex: 1 1 calc(100% - 140px); min-width: 0; }
+.ct-first { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 18px 18px 18px 6px; background: var(--card2); border: 1px solid var(--edge); font-size: 13px; line-height: 1.4; color: var(--text); white-space: normal; }
+.ct-first svg { width: 16px; height: 16px; flex: none; margin-top: 1px; stroke: currentColor; color: var(--text2); }
+.ct-req-msg .ct-ic { align-self: flex-start; margin-top: 2px; }
+
+/* ---- Wallet: the quiet staking row ---- */
+.stk-walletrow { margin-top: 12px; }
+
+/* ---- Drafts of Receive, Send and Linked devices (ui/draft-flows.js) ---- */
+.df-recv { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.df-label { font-size: 12px; color: var(--text2); letter-spacing: .04em; text-transform: uppercase; }
+.df-qr { background: #fff; padding: 12px; border-radius: 22px; line-height: 0; display: inline-block; box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.df-qr svg { width: 200px; height: 200px; display: block; }
+.df-name { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 99px; background: var(--card2); border: 1px solid var(--edge); color: var(--text); font: inherit; cursor: pointer; }
+.df-name b { font-family: var(--title); font-size: 24px; font-weight: 750; letter-spacing: -.3px; }
+.df-name svg { width: 18px; height: 18px; stroke: currentColor; color: var(--text2); }
+.df-hint { font-size: 12px; color: var(--text2); line-height: 1.35; }
+.df-field { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px; }
+.df-in { flex: 1 1 140px; min-width: 0; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 21px; border: 1px solid var(--edge); background: var(--card2); }
+.df-in svg { width: 18px; height: 18px; flex: none; stroke: currentColor; color: var(--text2); }
+.df-in input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; outline: none; }
+.df-in #nk-q { padding: 0; border: 0; border-radius: 0; background: none; }   /* main's @name field (nick.css) inside the five-tab pill: one pill, not two */
+.df-hit .chip, .df-dev .chip { flex: none; }
+.df-on { color: var(--pos); } .df-off { color: var(--text2); }
+.df-on svg, .df-off svg { width: 13px; height: 13px; vertical-align: -2px; stroke: currentColor; }
+.df-kind { font-weight: 500; color: var(--text2); font-size: 13px; margin-left: 4px; }
+.df-devhead { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin-bottom: 12px; }
+.df-devhead .round { width: 56px; height: 56px; }
+.df-devhead b { font-size: 16px; } .df-devhead small { color: var(--text2); font-size: 13px; line-height: 1.4; }
+.df-big { width: 100%; height: 52px; border-radius: 26px; border: 0; color: #fff; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 50%), linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 18px color-mix(in srgb, var(--main) 28%, transparent); }
+.df-big svg { width: 22px; height: 22px; stroke: currentColor; }
+.df-dev .t b { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
+
+/* ---- Earn › Earnings: overview + tabs; the Explorer draft's hero ---- */
+.en-earnings { display: flex; flex-direction: column; gap: 12px; }
+.en-over { align-items: stretch; }
+.en-over .er-card, .en-over .er-rows { margin-top: 4px; }
+.en-tabs { margin: 0; }
+.en-earnings .hs-day { margin: 0; }
+.xp-hero { margin-bottom: 10px; }
+.xp-hero .cn-earn-nums { align-items: center; }
+.xp-warnline { display: flex; align-items: center; gap: 6px; color: var(--warn); font-size: 12px; margin-top: 4px; }
+.xp-warnline svg { width: 14px; height: 14px; stroke: currentColor; }
+.xp-ic.ok { color: var(--pos); } .xp-ic.off { color: var(--text2); }
+
+/* ---- contrast (tools/contrast_audit.py on the draft): the balls of the earnings rows and of a paid row carry a white
+   icon, the gradients were too light for 3:1 (the rows were folded away until this draft) ---- */
+.er-ball.er-reward.on { background: radial-gradient(circle at 32% 20%, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 52%, transparent 74%), linear-gradient(140deg, #C9952A, #7A5A05); }
+.er-ball.er-stake.on { background: radial-gradient(circle at 32% 20%, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 52%, transparent 74%), linear-gradient(140deg, #6F7FE8, #3F2FA8); }
+.hs-ball.t-out { background: radial-gradient(circle at 32% 20%, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 52%, transparent 74%), linear-gradient(140deg, #E2604F, #9B1E34); }
+.hs-emptyline { display: block; color: var(--text2); font-size: 12.5px; margin-top: 4px; }
+
+/* ---- History › Stats and the «Recent» excerpts ---- */
+.hs-stat, .hs-recent, .hs-facts { padding: 14px 16px; margin-top: 12px; }
+.hs-stat-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.hs-stat-h b { font-size: 15px; } .hs-stat-h small { color: var(--text2); font-size: 12px; flex-basis: 100%; }
+.hs-chart { display: block; overflow: visible; }
+.hs-bar-fill { fill: #1A8FA6; }   /* one hue, validated light 3.6:1 and dark (#2FA3B8) against the glass */
+@media (prefers-color-scheme: dark) { :root:not([data-design="light"]) .hs-bar-fill { fill: #2FA3B8; } }
+:root[data-design="dark"] .hs-bar-fill { fill: #2FA3B8; }
+.hs-bar-fill.t-out { fill: #B8463A; } .hs-bar-fill.t-stake { fill: #5B4BD6; } .hs-bar-fill.t-relay { fill: #9A7215; }
+.hs-bar:hover .hs-bar-fill { opacity: .8; }
+.hs-bar-zero { fill: var(--text3); opacity: .5; }
+.hs-axis { display: flex; justify-content: space-between; margin-top: 4px; } .hs-axis small { color: var(--text2); font-size: 11px; }
+.hs-facts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.hs-fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .hs-fact b { font-size: 16px; } .hs-fact small { color: var(--text2); font-size: 11.5px; line-height: 1.3; }
+@media (max-width: 480px) { .hs-facts { grid-template-columns: 1fr; } }
+.hs-note { display: block; color: var(--text2); font-size: 12px; line-height: 1.4; margin-top: 10px; }
+.hs-seeall { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; }
+.en-facts { margin: 0; } .en-round .en-amt { color: var(--pos); font-size: 14px; white-space: nowrap; }
+
+/* ---- Send: three ways; Receive: amount, print and share; the print sheet ---- */
+.df-way-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 4px; }
+.df-way { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 22px; border: 1px solid var(--edge); background: var(--card2); color: var(--text); font: inherit; cursor: pointer; }
+.df-way .round { width: 52px; height: 52px; } .df-way b { font-size: 14px; } .df-way small { color: var(--text2); font-size: 11.5px; text-align: center; }
+.df-way.on { border-color: var(--st-on); box-shadow: 0 0 0 3px rgba(32, 150, 120, .18); }
+.df-amount { width: 100%; max-width: 260px; margin: 2px 0 0; } .df-amount .df-in { flex: 1; } .df-unit { color: var(--text2); font-size: 13px; font-weight: 600; }
+.df-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.df-acts .chip { display: inline-flex; align-items: center; gap: 6px; }
+#df-print { display: none; }
+@media print {
+  body > *:not(#df-print) { display: none !important; }
+  #df-print { display: block !important; }
+  .df-sheet { width: 100%; min-height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; font-family: sans-serif; color: #101633; }
+  .df-sheet-logo { width: 90px; } .df-sheet-qr svg { width: 110mm; height: 110mm; }
+  .df-sheet-name { font-size: 40pt; } .df-sheet-amt { font-size: 28pt; } .df-sheet-how { font-size: 22pt; margin: 0; } .df-sheet-small { font-size: 12pt; color: #555; }
+}
+.hs-ball .hs-mark.ok { background: #1B7A58; }   /* white check on a darker green: 5:1 (the audit of the draft) */
+
+/* four segments (variant B, the Wallet): only the chosen one shows its word on a phone, the others their icon */
+@media (max-width: 479px) { .en-seg.en-4 button:not(.on) span { display: none; } .en-seg.en-4 button.on { flex: 2; } }
+
+/* ---- one page language for Earnings, Staking, Relay facts and the Explorer (owner 14:36 «the pages do not look alike»):
+   1. a hero number, 2. a strip of tiles (the Explorer's), 3. a heading with an icon, 4. rows with hairlines ---- */
+.pg-tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+.pg-tiles3 .xp-tile { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 10px 6px 9px; gap: 1px; }
+.pg-tiles3 .xp-tile svg { grid-row: auto; }
+.pg-tiles3 .xp-tile b { font-size: 17px; }
+.pg-h { display: flex; align-items: center; gap: 8px; margin: 16px 2px 2px; font-size: 15px; }
+.pg-h svg { width: 18px; height: 18px; stroke: var(--text2); }
+.en-over .er-rows { display: flex; flex-direction: column; margin-top: 0; }
+.en-over .er-row { padding: 12px 2px; }
+.en-over .er-row + .er-row { border-top: 1px solid var(--edge); }
+.en-over .er-row .t b { font-size: 15px; }
+.en-over .er-row .t small { font-size: 12px; line-height: 1.35; }
+.en-over .er-num { font-size: 16px; font-weight: 700; }
+.en-over .er-zero .er-num { color: var(--text2); font-weight: 600; }
+.xp-hero .cn-earn-line small { display: inline-flex; align-items: center; gap: 6px; }
+.xp-hero .cn-earn-line svg { width: 14px; height: 14px; stroke: var(--pos); }
+.stake-card .pg-tiles3 { margin: 10px 0 4px; }
+.stake-card .stk-line { margin: 2px 0; justify-content: center; }
+.pg-tiles2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.pg-tiles2 .xp-tile { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 10px 6px 9px; gap: 1px; }
+.pg-tiles2 .xp-tile svg { grid-row: auto; }
+.pg-tiles2 .xp-tile b { font-size: 18px; }
+.xp-draft .xp-tiles { margin-bottom: 12px; }
+.xp-draft .xp-row .xp-t small { white-space: normal; }
+/* the draft Explorer scrolls like every other page: its lists show ten rows a page */
+#content[data-page="explorer"]:has(.xp-draft) { overflow-y: auto; padding-bottom: calc(110px + var(--sab)); }
+.xp-draft, .xp-draft .xp-body, .xp-draft .xp-fill { height: auto; flex: none; min-height: 0; }
+.xp-draft .xp-list { overflow: visible; flex: none; }
+/* Desktop (owner 1.1.2027 20:19 «Earn is cut off strangely on the Ultrabook»): layout.css splits the pages «earn», «history» …
+   into two CSS columns from 900 px (made for the older Prices page of the same name). The Earn tab is ONE block (segments +
+   cards), so the columns cut its first card in half: the hero top left, the rest of the same card top right. Earn stays one
+   calm column in the middle; History keeps its two columns, the tab row spans both. */
+@media (min-width: 900px) {
+  #content[data-page="earn"] > .page { column-count: auto; max-width: 760px; margin-left: auto; margin-right: auto; }
+  #content[data-page="earn"] .en { max-width: none; }
+  #content[data-page="history"] > .page > .hs-filter { column-span: all; margin-bottom: 14px; }
+}

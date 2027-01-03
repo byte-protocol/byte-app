@@ -1,0 +1,226 @@
+/* Search page (ui/finder.js): big field, suggestions, filters, result rows, browser bar, share sheet. Glass, round, quiet motion. */
+.hd-share { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px 8px 11px; border-radius: 99px; font-weight: 700; font-size: 14px; color: #fff; flex: none;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 50%), linear-gradient(140deg, var(--vaf), var(--vbf));
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--main) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .55); transition: transform .15s; }
+.hd-share svg { width: 18px; height: 18px; stroke: #fff; }
+.hd-share:active { transform: scale(.95); }
+@media (max-width: 600px) { #header.hd-browse .pill { display: none; } }   /* the title fills the header like on every page: Me sits at the right (task 909d, T12) */
+
+/* The field stays at the top while the results scroll (sticky in #content, the scroll container): before 0.112 it scrolled
+   half out of the top edge and looked cut off (phone E 24.12.2026 21:42). A ground-coloured band behind it (::before, wider
+   than the content padding) keeps the rows from showing through the glass; blur only where the lite view allows it. */
+.fd-top { position: sticky; top: 0; z-index: 4; margin: 0 0 8px; padding: 2px 0 6px; }   /* 0.113: 2 px over the field (the head above is flat now) */
+/* 0.121 (phone E 25.12.2026 14:31 «strange transition at the top»; measured on phone A 15:40: the 0.119 band still began 24 px
+   under the top edge, a hard line between the veil above and the dimmed band): the band now reaches the top edge of the
+   page (over the status-bar inset) and fades only at its bottom, so there is no edge at all; the rows under the sticky
+   field stay dimmed and blurred (compared on phone A: band to the edge / no band / field not sticky, task aee6). */
+.fd-top::before { content: ""; position: absolute; top: calc(-10px - var(--sat)); left: -40px; right: -40px; bottom: -6px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ground) 40%, transparent) 0 72%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 72%, transparent); mask-image: linear-gradient(to bottom, #000 0 72%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.fd-field { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 10px 0 18px; border-radius: 99px; transition: box-shadow .2s, border-color .2s; }
+.fd-field:focus-within { border-color: var(--main); box-shadow: 0 0 0 3px color-mix(in srgb, var(--main) 28%, transparent), var(--shadow); }
+.fd-field > svg { width: 22px; height: 22px; stroke: var(--text2); flex: none; }
+.fd-field input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: inherit; font: inherit; font-size: 16px; }
+.fd-field input::placeholder { color: var(--text3); }
+.fd-x { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); flex: none; }
+.fd-x[hidden] { display: none; }
+.fd-x svg { width: 16px; height: 16px; stroke: var(--text); }
+.fd-sug { position: absolute; left: 10px; right: 10px; top: 58px; padding: 6px; border-radius: 22px; box-shadow: var(--shadow); max-height: 340px; overflow: auto; animation: fdin .14s ease-out; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); background: color-mix(in srgb, var(--ground) 82%, transparent); }
+.fd-sug[hidden] { display: none; }
+.fd-s { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; font-size: 15px; }
+.fd-s svg { width: 18px; height: 18px; stroke: var(--text2); flex: none; }
+.fd-s span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-s strong { font-weight: 800; }
+.fd-s.sel, .fd-s:hover { background: var(--card2); }
+.fd-clear { justify-content: center; color: var(--text2); font-size: 13px; }
+
+.fd-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.fd-chips::-webkit-scrollbar { display: none; }
+.fd-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 14px; flex: none; white-space: nowrap; }
+.fd-chip svg { width: 16px; height: 16px; }
+.fd-chip em { font-style: normal; font-size: 11.5px; font-weight: 700; opacity: .75; }
+.fd-tools { display: flex; gap: 8px; margin: 2px 0 6px; }
+.fd-tools .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; font-size: 13px; }
+.fd-tools svg { width: 15px; height: 15px; }
+
+.fd-head2 { display: flex; align-items: center; gap: 8px; margin: 14px 4px 6px; font-size: 13px; font-weight: 600; color: var(--text2); }
+.fd-head2 svg { width: 16px; height: 16px; stroke: var(--text2); }
+.fd-list { transition: opacity .18s; }
+.fd-list.fd-dim { opacity: .55; }
+.fd-hit { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 12px 6px 12px 10px; margin: 4px 0; border-radius: 20px; cursor: pointer; position: relative; animation: fdin .2s ease-out both; transition: background .2s; }
+.fd-hit:hover, .fd-hit:focus-visible { background: var(--card); outline: none; }
+@keyframes fdin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fd-face { position: relative; width: 36px; height: 36px; flex: none; margin-top: 2px; }
+.fd-img { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; display: block; }
+.fd-letter { display: grid; place-items: center; font: 700 15px var(--title, system-ui); color: #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.fd-badge { position: absolute; right: -2px; bottom: -3px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: var(--ground); border: 1px solid var(--edge); }
+.fd-badge svg { width: 10px; height: 10px; stroke: var(--text); stroke-width: 2; }
+.fd-body { flex: 1; min-width: 0; }
+.fd-body b { display: block; font-size: 16px; font-weight: 650; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-url { display: block; font-size: 12.5px; color: var(--valid); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-body p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--text2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fd-meta { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 12px; color: var(--text3); }
+.fd-rep { display: inline-flex; align-items: center; gap: 3px; color: var(--valid); font-weight: 700; }
+.fd-rep svg { width: 13px; height: 13px; stroke: var(--valid); }
+.fd-act { width: 38px; height: 38px; border-radius: 50%; flex: none; display: grid; place-items: center; opacity: .75; transition: background .2s, opacity .2s, transform .15s; }
+.fd-act svg { width: 18px; height: 18px; stroke: var(--text); }
+.fd-act:hover { background: var(--card2); opacity: 1; }
+.fd-act:active { transform: scale(.9); }
+.fd-more { justify-content: center; margin: 10px 0 4px; }
+.fd-note { color: var(--text2); font-size: 13px; text-align: center; padding: 10px; }
+.fd-addr .fd-body b { white-space: normal; word-break: break-all; }
+
+.fd-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 34px 20px 20px; animation: fdin .25s ease-out both; }
+.fd-empty > svg { width: 44px; height: 44px; stroke: var(--text3); margin-bottom: 6px; }
+.fd-empty b { font-size: 17px; }
+.fd-empty small { color: var(--text2); font-size: 13.5px; line-height: 1.45; max-width: 360px; }
+.fd-empty .chips { justify-content: center; margin-top: 12px; }
+.fd-empty .chip { display: inline-flex; align-items: center; gap: 6px; }
+.fd-empty .chip svg { width: 16px; height: 16px; }
+
+.fd-skels { padding: 6px 4px; }
+.fd-skel { display: flex; gap: 12px; padding: 12px 10px; }
+.fd-skel i { width: 32px; height: 32px; border-radius: 9px; flex: none; }
+.fd-skel div { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.fd-skel u { display: block; height: 11px; border-radius: 6px; width: 90%; }
+.fd-skel u:nth-child(2) { width: 45%; height: 9px; }
+.fd-skel u:nth-child(3) { width: 75%; }
+.fd-skel i, .fd-skel u { background: linear-gradient(100deg, var(--card) 30%, var(--card2) 50%, var(--card) 70%); background-size: 220% 100%; animation: fdsh 1.1s linear infinite; }
+@keyframes fdsh { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* Browser view */
+.fd-bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 99px; margin: 4px 0 8px; }
+.fd-bar input { flex: 1; min-width: 0; height: 40px; background: var(--card); border: 1px solid var(--edge); border-radius: 99px; padding: 0 16px; color: inherit; font: inherit; font-size: 14.5px; outline: 0; }
+.fd-bar input:focus { border-color: var(--main); }
+.fd-nav { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; transition: background .2s, opacity .2s; }
+.fd-nav svg { width: 20px; height: 20px; stroke: var(--text); }
+.fd-nav:hover:not([disabled]) { background: var(--card2); }
+.fd-nav[disabled] { opacity: .35; cursor: default; }
+.fd-meta2 { font-size: 12px; color: var(--text3); padding: 0 12px 6px; min-height: 18px; }
+.fd-mode { margin-left: auto; padding: 3px 10px; font-size: 12px; min-height: 0; line-height: 18px; }   /* Reader / Full page, at the right of the way line */
+.fd-mode svg { width: 13px; height: 13px; }
+
+/* Share sheet */
+.fd-sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.fd-sheet-bg { position: absolute; inset: 0; background: rgba(2, 6, 18, .45); opacity: 0; transition: opacity .18s; }
+.fd-sheet-card { position: relative; width: min(520px, 100%); max-height: 80vh; overflow: auto; padding: 18px 18px calc(18px + var(--sab)); border-radius: 28px 28px 0 0; transform: translateY(30px); opacity: 0; transition: transform .2s, opacity .2s; background: color-mix(in srgb, var(--ground) 92%, transparent); }
+.fd-sheet.in .fd-sheet-bg { opacity: 1; }
+.fd-sheet.in .fd-sheet-card { transform: none; opacity: 1; }
+.fd-sheet.out .fd-sheet-bg, .fd-sheet.out .fd-sheet-card { opacity: 0; }
+.fd-sheet-card h2 { margin: 0 0 8px; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-s2 { width: 100%; text-align: left; }
+@media (min-width: 700px) { .fd-sheet { align-items: center; } .fd-sheet-card { border-radius: 28px; } }
+@media (prefers-reduced-motion: reduce) { .fd-hit, .fd-empty, .fd-sug { animation: none; } .fd-skel i, .fd-skel u { animation: none; } }
+
+/* Wide windows: the results use the whole width (owner 11.12. 23:29: no «My sites» column, that is under Hosting) */
+@media (min-width: 1100px) { #content[data-page="mesh"] > .page:has(> .fd-top) { max-width: 1320px; } }
+@media (max-width: 380px) { .hd-share .hd-long { display: none; } }
+.fd-log { text-align: left; font-size: 11px; line-height: 1.35; max-height: 140px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, .25); color: var(--text3); }
+/* the search engine pill at the left of the field (0.55: ByteSearch is a service, more searches can be picked) */
+.fd-field { padding-left: 8px; }
+.fd-eng { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 42px; padding: 0 10px 0 12px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--main) 12%, transparent); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.fd-eng:hover { background: color-mix(in srgb, var(--main) 20%, transparent); }
+.fd-eng svg { width: 18px; height: 18px; stroke: var(--text2); }
+.fd-eng svg:last-child { width: 14px; height: 14px; }
+.fd-eng span { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { .fd-eng span { max-width: 78px; font-size: 13px; } .fd-eng { padding: 0 8px 0 10px; gap: 4px; } }   /* the name of the search stays readable on a phone (task 909d, T28) */
+.fd-eng-row { display: flex; align-items: center; gap: 6px; }
+.fd-eng-pick { flex: 1; display: flex; align-items: center; gap: 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
+.fd-sheet-card .row.on { outline: 2px solid var(--main); border-radius: 16px; }
+.fd-cost { font-weight: 500; }
+.fd-warn { color: var(--text2); font-weight: 500; }
+.fd-warn svg { stroke: var(--text3); }
+/* a page on its way (app.js pageLoading/pageError, task f6a4): glass, round, the way in a few words, seconds, a running line */
+.pl-wait { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 54px 16px 40px; text-align: center; animation: fdin .25s ease-out; }
+.pl-wait .pl-icon { width: 34px; height: 34px; color: var(--pos); opacity: .9; }
+.pl-wait b { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-wait small { opacity: .6; font-variant-numeric: tabular-nums; }
+.pl-bar { display: block; width: min(220px, 70%); height: 4px; margin-top: 10px; border-radius: 4px; overflow: hidden; position: relative;
+  background: color-mix(in srgb, var(--current) 14%, transparent); }
+.pl-bar::after { content: ""; position: absolute; inset: 0; width: 40%; border-radius: 4px; background: var(--current); animation: plrun 1.3s ease-in-out infinite; }
+@keyframes plrun { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.pl-err { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 16px; text-align: center; }
+.pl-err > svg { width: 30px; height: 30px; opacity: .7; }
+.pl-err small { opacity: .55; font-size: 12px; max-width: 420px; }
+.fd-busy { display: flex; align-items: center; gap: 8px; padding: 6px 4px 2px; font-size: 13px; opacity: .75; }
+.fd-busy svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .pl-bar::after { animation: none; width: 100%; opacity: .5; } }
+/* the small facts next to the way chip (price, size, time, relays): an icon each instead of a word (task 10b2) */
+.fd-k { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fd-k > svg, .fd-k > img { width: 12px; height: 12px; stroke: var(--text3); opacity: .9; }
+.fd-cost, .fd-meta2 { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+.pl-ask > svg { color: var(--pos); opacity: .9; }
+.pl-ask small { font-size: 12.5px; }
+
+/* A page open: (almost) full screen (owner 24.12.2026 13:59, 0.111). The header is hidden (finder.js header), the tab bar
+   is away anyway, the address bar and the one way line stay; the sealed frame takes the rest of the screen. */
+/* 0.119 (phone E 25.12.2026 14:37 «Make that better»): one slim row like a mobile browser, the facts in one small line that
+   never wraps or overlaps (no chips in it any more: Reader, Desktop and Forward sit in the menu), the page takes the rest */
+body.browsing #content { padding: calc(2px + var(--sat)) 6px 6px; }
+body.browsing .fd-bar { margin: 0 0 2px; padding: 3px 4px; gap: 2px; }
+body.browsing .fd-bar input { height: 34px; font-size: 14px; padding: 0 12px; }
+body.browsing .fd-nav { width: 34px; height: 34px; }
+body.browsing .fd-nav svg { width: 18px; height: 18px; }
+body.browsing .fd-meta2 { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; padding: 0 10px 3px; min-height: 0; line-height: 18px; gap: 0 4px; font-size: 11.5px; }
+body.browsing .fd-meta2 .fd-k { margin-left: 8px; flex: 0 0 auto; }
+body.browsing .fd-meta2 .fd-way { flex: 0 1 auto; }
+body.browsing .fd-meta2 > * { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+body.browsing .fd-meta2 .fd-way { max-width: 34%; }
+body.browsing .fd-meta2 .fd-k { margin-left: 6px; }
+/* a 360 px phone: the size and the seconds step aside, the gateway, the price, the relay dot and the chips stay (the row
+   overlapped on phone B, 24.12.2026 14:30) */
+@media (max-width: 480px) { body.browsing .fd-meta2 .fd-size, body.browsing .fd-meta2 .fd-time { display: none; } body.browsing .fd-meta2 .fd-way { max-width: 30%; } }
+body.browsing .page-frame.site-box { height: calc(100vh - 74px - var(--sat) - var(--sab)); height: calc(100dvh - 74px - var(--sat) - var(--sab)); min-height: 240px; border-radius: 14px; }
+body.browsing .shield-status + .fd-meta2 ~ .page-frame.site-box { height: calc(100dvh - 100px - var(--sat) - var(--sab)); }
+/* «Desktop»: the frame lays the page out 800 px wide (CSS zoom widens an iframe's layout viewport in Chromium/WebView:
+   360 px / .45 = 800 px) and shows it scaled down; a phone layout's hidden top menu is on the page again */
+.site-frame.wide { zoom: .45; }
+.fd-wide { margin-left: auto; padding: 3px 10px; font-size: 12px; min-height: 0; line-height: 18px; }
+.fd-wide + .fd-mode { margin-left: 6px; }
+.fd-wide svg { width: 13px; height: 13px; }
+
+/* ---- The Browse start page (ui/browsehome.js, task 2b3b W7): a bigger field, «Popular in BYTE» and «New in BYTE» as glass
+   sections with an icon heading and hairline rows, the empty state with one big button (the page language of the draft
+   ia-five-tabs: hero, icon heading, rows with hairlines, the gradient button) ---- */
+.fd-top.bh-top { padding-top: 10px; }
+.fd-top.bh-top .fd-field { height: 58px; padding-left: 20px; }
+.fd-top.bh-top .fd-field input { font-size: 17px; }
+.fd-top.bh-top .fd-sug { top: 72px; }
+.bh-sect { margin: 12px 0 0; padding: 4px 14px 6px; border-radius: 26px; animation: fdin .22s ease-out both; }
+.bh-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 2px 6px; font-size: 15px; font-weight: 700; color: var(--text); }
+.bh-h svg { width: 18px; height: 18px; stroke: var(--text2); flex: none; }
+.bh-h small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--text2); white-space: nowrap; }
+.bh-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 12px 2px; background: none; border: 0; border-top: 1px solid var(--edge); color: inherit; font: inherit; cursor: pointer; border-radius: 0; }
+.bh-h + .bh-row { border-top: 0; }
+.bh-row:active { opacity: .7; }
+.bh-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bh-t b { font-size: 16px; font-weight: 650; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bh-t small { margin-top: 3px; font-size: 13.5px; line-height: 1.4; color: var(--text2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bh-meta { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--text2); }
+.bh-meta svg { width: 14px; height: 14px; stroke: currentColor; flex: none; }
+.bh-own { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px auto 4px; padding: 9px 16px; border-radius: 99px; border: 1px solid var(--edge); background: var(--card2); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bh-own svg { width: 17px; height: 17px; stroke: currentColor; }
+.bh-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin: 16px 0 0; padding: 30px 22px 24px; border-radius: 28px; animation: fdin .25s ease-out both; }
+.bh-ball { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 4px; color: #fff;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 50%), linear-gradient(140deg, var(--vaf), var(--vbf));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 18px color-mix(in srgb, var(--main) 28%, transparent); }
+.bh-ball svg { width: 30px; height: 30px; stroke: #fff; }
+.bh-empty b { font-size: 19px; font-weight: 750; }
+.bh-empty small { color: var(--text2); font-size: 14px; line-height: 1.45; max-width: 320px; }
+.bh-big { width: 100%; max-width: 320px; height: 52px; margin-top: 10px; border-radius: 26px; border: 0; color: #fff; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 50%), linear-gradient(140deg, var(--vaf), var(--vbf));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 18px color-mix(in srgb, var(--main) 28%, transparent); }
+.bh-big svg { width: 22px; height: 22px; stroke: currentColor; }
+.bh-big:active { transform: scale(.98); }
+
+/* «Publish a site» on top of the Browse start page, «My sites» under it (owner 1.1.2027 19:56) */
+.bh-mine { padding-top: 12px; }
+.bh-pubbig { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; border-radius: 18px; cursor: pointer; text-align: left; color: #fff;
+  background: linear-gradient(135deg, var(--vaf), var(--vbf)); box-shadow: 0 8px 20px rgba(2, 6, 18, .22); font: inherit; }
+.bh-pubbig svg { width: 26px; height: 26px; flex: none; stroke: currentColor; }
+.bh-pubbig span { display: flex; flex-direction: column; min-width: 0; }
+.bh-pubbig b { font-size: 16px; }
+.bh-pubbig small { font-size: 12.5px; opacity: .92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bh-pubbig:active { transform: scale(.98); }
+.bh-mine .bh-h { margin-top: 12px; }

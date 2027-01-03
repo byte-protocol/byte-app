@@ -1,0 +1,24 @@
+/* BYTE app · «Send by sound» / «Receive by sound» sheets (ui/soundlink.js); the sheet frame is .cn-sheet of connect.css */
+.sl-sheet .cn-sheet-body > p b { font-weight: 650; }
+.sl-kinds { display: flex; gap: 8px; margin: 10px 0 8px; }
+.sl-sheet textarea, .sl-sheet input { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; color: var(--text); padding: 10px 12px;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); background: var(--card2); resize: none; }
+.sl-count { display: block; margin: 4px 2px 0; color: var(--text2); font-size: 12px; }
+.sl-bands { display: flex; gap: 8px; margin-top: 12px; }
+.sl-bands .chip { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; text-align: left; min-width: 0; }
+.sl-bands .chip small { color: var(--text2); font-size: 11.5px; white-space: normal; line-height: 1.3; }
+.sl-bands .chip.on small { color: inherit; opacity: .85; }
+.sl-line { margin-top: 12px !important; font-size: 13.5px !important; color: var(--text) !important; }
+.sl-bar { height: 6px; border-radius: 3px; background: var(--card2); overflow: hidden; margin: 8px 0 4px; }
+.sl-bar i { display: block; height: 100%; background: var(--current); border-radius: 3px; transition: width .4s linear; }
+.sl-wave { display: flex; gap: 5px; align-items: center; justify-content: center; height: 34px; margin: 10px 0; }
+.sl-wave i { width: 5px; height: 10px; border-radius: 3px; background: var(--current); animation: sl-wave 1.2s ease-in-out infinite; }
+.sl-wave i:nth-child(2) { animation-delay: .15s; } .sl-wave i:nth-child(3) { animation-delay: .3s; } .sl-wave i:nth-child(4) { animation-delay: .45s; } .sl-wave i:nth-child(5) { animation-delay: .6s; }
+@keyframes sl-wave { 0%, 100% { height: 8px; opacity: .5; } 50% { height: 30px; opacity: 1; } }
+.sl-result { font-size: 16px !important; font-weight: 600; margin: 12px 0 !important; }
+.sl-result.ok { color: var(--valid) !important; }
+.sl-result.bad { color: var(--error) !important; }
+.sl-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.sl-still .cn-sheet { animation: none; }
+.sl-sheet .cn-sheet-acts { flex-wrap: wrap; }
+.sl-sheet .cn-sheet-acts .chip { white-space: nowrap; }

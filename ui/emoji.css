@@ -1,0 +1,24 @@
+/* BYTE app · emojis in the chat (ui/emoji.js, task ad74, 1.1.2027): the smiley button in the message bar, the glass panel
+   above it with the groups as round tabs and the grid, large emojis in a bubble of emojis only. Written for a current
+   engine; ui/oldwebview.js computes color-mix and the flex gaps for the old WebViews (grid gaps work there). No
+   display: grid on a button (Chromium 81 ignores it, task 5ba4), no aspect-ratio, no inset. */
+.em-btn { width: 42px; height: 42px; flex: none; }
+.em-btn svg { width: 22px; height: 22px; }
+.em-btn.on { background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 46%), color-mix(in srgb, var(--va) 22%, var(--card2)); }
+.em-panel { position: fixed; z-index: 7; display: flex; flex-direction: column; padding: 8px 8px 6px; border-radius: 24px; box-sizing: border-box; min-width: 240px; }
+.glass.em-panel { background: color-mix(in srgb, #fff 12%, var(--ground)); }   /* one opaque colour: the bubbles behind never shine through the emojis */
+:root[data-design="light"] .glass.em-panel { background: color-mix(in srgb, #fff 6%, var(--ground)); }
+.em-tabs { display: flex; flex-wrap: nowrap; gap: 2px; justify-content: center; padding: 0 2px 6px; overflow-x: auto; flex: none; scrollbar-width: none; }
+.em-tabs::-webkit-scrollbar { display: none; }
+.em-tab { flex: 1 1 0; min-width: 26px; max-width: 34px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0; border: 1px solid transparent; background: transparent; color: var(--text2); }
+.em-tab svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.em-tab.on { color: #fff; border-color: rgba(255, 255, 255, .6); background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.em-tab:active { transform: scale(.94); }
+.em-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 2px; align-content: start; padding: 2px; }
+.em-ch { height: 40px; min-width: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; display: flex; align-items: center; justify-content: center; font-size: 24px; line-height: 1;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Android Emoji", sans-serif; color: var(--text); cursor: pointer; }
+.em-ch:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.em-ch:active { transform: scale(.88); }
+.em-none { grid-column: 1 / -1; padding: 24px 8px; text-align: center; color: var(--text2); font-size: 13px; }
+.em-big { font-size: 34px; line-height: 1.25; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "Android Emoji", sans-serif; }
+@media (min-width: 760px) { .em-panel { border-radius: 22px; } .em-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); } }

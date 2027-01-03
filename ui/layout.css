@@ -1,0 +1,192 @@
+/* BYTE app · Layout formats. Phone (< 700 px): bottom round navigation, one column, large tap areas.
+   Tablet / small window (700-1099 px): slim icon sidebar, two columns where it helps.
+   Desktop (>= 1100 px): sidebar with names, content up to 1400 px wide, several columns.
+   Only layout: no function, no text. Loaded last. */
+
+/* ---- Phone: a little more air on big phones, bigger tap areas ---- */
+@media (max-width: 699px) {
+  #stage { max-width: 600px; }
+  #nav { left: 16px; right: 16px; padding: 7px 10px; }
+  #nav button { width: 50px; height: 50px; }   /* six round buttons (Contacts added) fit */
+  #nav button svg { width: 25px; height: 25px; }
+  .row { min-height: 48px; }
+  .chip { min-height: 40px; }
+  #toast { bottom: calc(96px + var(--sab)); }
+}
+@media (max-width: 699px) {   /* status pills only as symbols, so the title keeps its room */
+  #header .pill { font-size: 0; gap: 0; padding: 7px; }
+  #header .pill svg { width: 15px; height: 15px; }
+  #header .pill .dot { display: none; }
+}
+@media (max-width: 359px) {   /* small phones */
+  #content { padding-left: 12px; padding-right: 12px; }
+  #nav { left: 8px; right: 8px; }
+  #nav button { width: 48px; height: 48px; }
+}
+@media (min-width: 480px) and (max-width: 699px) {   /* large phones, folded tablets: disc a bit bigger */
+  .disc { width: min(44vw, 250px) !important; }
+}
+
+/* ---- Tablet and small window ---- */
+@media (min-width: 700px) {
+  #app { justify-content: center; }
+  #stage { max-width: 1640px; flex-direction: row; }
+  #sidebar { display: flex !important; flex: none; }
+  #nav { display: none !important; }
+  #main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #header { padding-left: 28px; padding-right: 28px; }
+  #content { padding: 4px 28px 40px; }
+  #content > .page { width: 100%; max-width: 1400px; margin: 0 auto; }
+  .sh-fab { right: 36px; bottom: 32px; }
+  #toast { bottom: 28px; }
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  #sidebar { width: 76px; padding: 18px 10px; align-items: center; margin: 14px 0 14px 14px; }
+  #sidebar .brand-large { font-size: 0; letter-spacing: 0; padding: 4px 0 16px; gap: 0; }
+  #sidebar button { width: 52px; height: 52px; padding: 0; justify-content: center; border-radius: 50%; font-size: 0; gap: 0; }
+  #sidebar button svg { width: 23px; height: 23px; }
+  #sidebar button.active { background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 50%), linear-gradient(140deg, var(--vaf), var(--vbf)); }
+  #content > .page { max-width: 880px; }
+}
+
+/* Two columns (cards flow top-down, the lists stay together) on tablets from 900 px and on every desktop */
+@media (min-width: 900px) {
+  #content[data-page="earn"] > .page, #content[data-page="settings"] > .page, #content[data-page="history"] > .page,
+  #content[data-page="shares"] > .page, #content[data-page="chat"] > .page, #content[data-page="wallets"] > .page,
+  #content[data-page="searchwallet"] > .page, #content[data-page="owndevices"] > .page {
+    column-count: 2; column-gap: 22px; max-width: 1100px;
+  }
+  #content[data-page] > .page > .glass, #content[data-page] > .page > .card, #content[data-page="earn"] > .page > .earned { break-inside: avoid; }
+  #content[data-page="earn"] > .page > *, #content[data-page="settings"] > .page > *, #content[data-page="history"] > .page > *,
+  #content[data-page="shares"] > .page > *, #content[data-page="chat"] > .page > * { margin-top: 0; margin-bottom: 16px; }
+  #content[data-page="shares"] > .page > .sh-top, #content[data-page="shares"] > .page > .sh-tabs { column-span: all; }
+}
+
+/* ---- Desktop ---- */
+@media (min-width: 1100px) {
+  #sidebar { width: 240px; padding: 26px 16px; margin: 18px 0 18px 18px; }
+  #sidebar button { padding: 13px 16px; font-size: 15px; transition: background .2s, color .2s, transform .15s; }
+  #sidebar button:not(.active):hover { background: var(--card2); color: var(--text); }
+  #sidebar button:active { transform: scale(.97); }
+  #header { padding-left: 36px; padding-right: 36px; }
+  #content { padding: 6px 36px 48px; }
+  #content > .page { max-width: 1400px; }
+  #content[data-page="earn"] > .page, #content[data-page="settings"] > .page, #content[data-page="history"] > .page,
+  #content[data-page="shares"] > .page, #content[data-page="chat"] > .page, #content[data-page="wallets"] > .page,
+  #content[data-page="searchwallet"] > .page, #content[data-page="owndevices"] > .page { max-width: 1240px; column-gap: 28px; }
+
+  /* Wallet: one calm column in the middle (owner 14.12.: «My names» sat alone top right and squeezed the rest) */
+  #content[data-page="start"] > .page { max-width: 640px; margin: 0 auto; }
+  #content[data-page="start"] .disc { width: 280px !important; }
+  #content[data-page="start"] .disc .amount { font-size: 48px !important; }
+  #content[data-page="start"] .actions { justify-content: space-evenly; }
+  #content[data-page="start"] .round { width: 74px; height: 74px; }
+
+  /* Browser: search and results over the whole width */
+  #content[data-page="mesh"] > .page:has(> .bh-search) { max-width: 1320px; }
+  #content[data-page="mesh"] .bh-list .row { padding: 10px 0; }
+  #content[data-page="mesh"] .bh-list .row .t b { font-size: 15px; }
+
+  /* Explorer: one screen without scrolling, its own layout in explorer.css */
+}
+
+/* Sidebar must not squeeze the account button; wide header uses the room */
+#header .acct { margin-left: 4px; }
+
+/* ---- Home: one big glass sphere to connect ---- */
+.home { display: flex; flex-direction: column; align-items: center; max-width: 620px; margin: 0 auto; padding-top: 4vh; }
+.connect-frame { position: relative; display: grid; place-items: center; width: min(62vw, 260px); aspect-ratio: 1; margin: 6px 0 4px; }
+.connect { position: relative; width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; color: var(--text2); cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, .6);
+  background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .06) 42%, transparent 62%), linear-gradient(160deg, var(--card2), var(--card));
+  box-shadow: 0 24px 54px color-mix(in srgb, var(--main) 18%, transparent), inset 0 2px 0 rgba(255, 255, 255, .6), inset 0 -16px 34px color-mix(in srgb, var(--deep) 12%, transparent);
+  transition: transform .2s, box-shadow .35s, background .35s, color .25s; }
+.connect svg { width: 38%; height: 38%; stroke-width: 1.6; }
+.connect:active { transform: scale(.95); }
+.connect.on { color: #fff; background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .28), rgba(255, 255, 255, .04) 42%, transparent 62%), linear-gradient(140deg, var(--vaf), var(--vbf));
+  box-shadow: 0 28px 64px color-mix(in srgb, var(--main) 40%, transparent), inset 0 2px 0 rgba(255, 255, 255, .6), inset 0 -18px 40px color-mix(in srgb, var(--deep) 25%, transparent); }
+.connect-ring { position: absolute; inset: -14px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--current) 45%, transparent); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.connect.on .connect-ring { opacity: 1; animation: spin 40s linear infinite; }
+.connect.live::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--current); animation: outward 2.4s ease-out 3; pointer-events: none; }
+/* The green ring pulses three times when BYTE goes live, then rests: an endless pulse cost a whole CPU core on the Phone C
+   (RenderThread 83 %, measured 16.12.2026 over CDP: without it 0 %), see docs/PERFORMANCE.md. */
+.still .connect.live::after, .still .connect.on .connect-ring { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .connect.live::after, .connect.on .connect-ring { animation: none; } }
+.home-status { text-align: center; color: var(--text2); font-size: 15px; line-height: 1.4; min-height: 44px; margin: 22px 12px 4px; max-width: 420px; cursor: pointer; }
+.home-actions { width: 100%; max-width: 440px; margin-top: 16px; }
+.home-actions .round.large { width: 84px; height: 84px; }
+@media (min-width: 1100px) { .connect-frame { width: 300px; } .home { padding-top: 6vh; } .home-actions .round.large { width: 96px; height: 96px; } .home-status { font-size: 17px; } }
+
+/* ---- Status colours (Connect button and the status point in the header): red = not connected, amber pulsing = connecting, green = on BYTE ---- */
+:root { --st-off: #E5484D; --st-wait: #F5B83D; --st-on: #2FD07F; }
+.net-dot { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid var(--edge); cursor: pointer; }
+.net-dot i { width: 12px; height: 12px; border-radius: 50%; background: var(--st-off); box-shadow: 0 0 0 4px color-mix(in srgb, var(--st-off) 22%, transparent); transition: background .6s, box-shadow .6s; }
+.net-dot.s-connecting i { background: var(--st-wait); box-shadow: 0 0 0 4px color-mix(in srgb, var(--st-wait) 26%, transparent); animation: st-pulse 1.4s ease-in-out infinite; }
+.net-dot.s-on i { background: var(--st-on); box-shadow: 0 0 0 4px color-mix(in srgb, var(--st-on) 26%, transparent); }
+@keyframes st-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .65; } }
+.connect { transition: background .7s, box-shadow .7s, color .4s, transform .15s; }
+.connect-label { position: absolute; bottom: 17%; font-size: 15px; font-weight: 700; letter-spacing: .4px; }
+.connect.off { color: #fff; background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .45), rgba(255, 255, 255, .05) 42%, transparent 62%), linear-gradient(140deg, #F0636A, #B3262E); box-shadow: 0 18px 44px color-mix(in srgb, var(--st-off) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.connect.on.wait { background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 42%, transparent 62%), linear-gradient(140deg, #F8CD62, #D9901C); box-shadow: 0 18px 44px color-mix(in srgb, var(--st-wait) 40%, transparent); animation: st-breathe 1.6s ease-in-out infinite; }
+.connect.on.live { background: radial-gradient(circle at 32% 22%, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04) 42%, transparent 62%), linear-gradient(140deg, #1A8F58, #0F7A48); box-shadow: 0 18px 44px color-mix(in srgb, var(--st-on) 40%, transparent); }
+.connect.on.live::after { border-color: var(--st-on); }
+@keyframes st-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.connect svg { margin-top: -14%; }
+
+/* ---- Sidebar: only as tall as needed, top aligned with the header, even spacing ---- */
+@media (min-width: 700px) {
+  #sidebar { align-self: flex-start; gap: 8px; margin-top: 14px; }
+  #sidebar .brand-large { margin-bottom: 6px; border-bottom: 1px solid var(--edge); }
+}
+@media (min-width: 1100px) {
+  #sidebar { padding: 22px 16px 20px; margin-top: 14px; }
+  #sidebar .brand-large { padding: 2px 10px 18px; margin-bottom: 8px; }
+}
+
+/* Globe next to the status point: normal = direct internet, with B = through a BYTE node, grey = none */
+.net-globe { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid var(--edge); cursor: pointer; margin-right: 6px; color: var(--text); }
+.net-globe svg { width: 18px; height: 18px; }
+.net-globe.g-none { opacity: .4; }
+.net-globe b { position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; background: var(--st-on); color: #fff; font-size: 9px; line-height: 14px; text-align: center; }
+.net-globe.g-direct, .net-globe.g-byte { color: var(--st-on); border-color: color-mix(in srgb, var(--st-on) 45%, var(--edge)); background: color-mix(in srgb, var(--st-on) 10%, var(--card)); }
+.net-globe.g-none { color: var(--text2); filter: grayscale(1); }
+/* Nearby: the surroundings scan list (like the Wi-Fi list on a phone) */
+.nb-bars { width: 22px; height: 15px; color: var(--pos); flex: none; }
+.nb-tick { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(140deg, var(--vaf), var(--vbf)); flex: none; }
+.nb-tick svg { width: 15px; height: 15px; stroke: #fff; stroke-width: 2.6; }
+.nb-ways { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.nb-chip { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); border: 1px solid var(--edge); opacity: .5; }
+.nb-chip svg { width: 17px; height: 17px; stroke: var(--text); }
+.nb-chip.on { opacity: 1; border-color: var(--current); }
+.nb-item + .nb-item { border-top: 1px solid var(--edge); }
+.nb-item .row + .row { border-top: 0; }
+.nb-item.linked .t b { color: var(--pos); }
+.nb-detail { padding: 2px 0 12px 52px; font-size: 13.5px; }
+.nb-way { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.nb-wi svg { width: 17px; height: 17px; stroke: var(--text); vertical-align: middle; }
+.nb-muted { color: var(--text2); font-size: 12.5px; }
+.nb-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin-top: 6px; color: var(--text2); }
+.nb-facts b { color: var(--text); font-weight: 600; text-align: right; }
+.nb-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 26px 18px; }
+.nb-empty h2 { margin: 12px 0 0; }
+.nb-empty p { color: var(--text2); margin: 4px 0 0; max-width: 300px; font-size: 14px; }
+
+/* ---- Update needed screen (update.js) ---- */
+#up-screen { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 18px; background: rgba(8, 12, 30, .86); backdrop-filter: blur(10px); }
+#up-screen .up-box { max-width: 420px; text-align: center; }
+#up-screen .up-go { margin: 10px auto 0; min-width: 180px; }
+#up-screen .up-skip { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--text2); text-decoration: underline; font: inherit; cursor: pointer; }
+#up-screen .up-state { color: var(--text2); font-size: 14px; margin-top: 6px; }
+#up-done { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 901; display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 12px; border-radius: 16px; background: rgba(20, 28, 60, .92); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 8px 30px rgba(0, 0, 0, .35); max-width: 92vw; font-size: 14px; white-space: nowrap; }
+#up-done svg { width: 20px; height: 20px; display: block; }
+#up-done .up-x { background: none; border: 0; color: var(--text2); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
+
+/* ---- Low landscape (phone on its side, e.g. the Phone B at 800 x 360): the icon sidebar would be taller than the window and
+   Settings fell off the bottom (nothing to scroll). Smaller round buttons, less air: logo + six entries fit into 360 px. ---- */
+@media (min-width: 700px) and (max-height: 420px) {
+  #sidebar { gap: 2px; padding: 8px 8px; margin-top: 8px; margin-bottom: 8px; max-height: calc(100vh - 16px); overflow-y: auto; }
+  #sidebar .brand-large { padding: 0 0 6px; margin-bottom: 2px; }
+  #sidebar .brand-large img { width: 30px; }
+  #sidebar button { width: 44px; height: 44px; }
+  #sidebar button svg { width: 21px; height: 21px; }
+}

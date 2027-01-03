@@ -1,0 +1,81 @@
+# Builds the BYTE app for Linux, macOS and iPhone (simulator, unsigned) and takes one screenshot each.
+# Results only as artifacts, nothing is published (pre-launch).
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev xvfb imagemagick
+      - name: Build
+        working-directory: platforms/desktop
+        run: CARGO_TARGET_DIR=$GITHUB_WORKSPACE/target RUSTFLAGS="--remap-path-prefix=$HOME=/build --remap-path-prefix=$GITHUB_WORKSPACE=/src" cargo build --release --locked
+      - name: Screenshot (Xvfb)
+        run: |
+          export BYTE_DATA=$(mktemp -d) BYTE_NAME=Linux-CI WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a -s "-screen 0 1280x820x24" bash -c 'target/release/byte-app > app.log 2>&1 & sleep 15; import -window root linux-app.png; kill %1' || true
+          cat app.log; ls -la linux-app.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: byte-app-linux
+          path: |
+            target/release/byte-app
+            linux-app.png
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: platforms/desktop
+        run: CARGO_TARGET_DIR=$GITHUB_WORKSPACE/target RUSTFLAGS="--remap-path-prefix=$HOME=/build --remap-path-prefix=$GITHUB_WORKSPACE=/src" cargo build --release --locked
+      - name: App bundle
+        run: |
+          mkdir -p BYTE.app/Contents/MacOS BYTE.app/Contents/Resources
+          cp target/release/byte-app BYTE.app/Contents/MacOS/BYTE
+          cp platforms/macos/Info.plist BYTE.app/Contents/Info.plist
+          cp platforms/macos/byte.icns BYTE.app/Contents/Resources/byte.icns
+          ditto -c -k --keepParent BYTE.app byte-app-macos.zip
+      - name: Screenshot
+        run: |
+          export BYTE_DATA=$(mktemp -d) BYTE_NAME=Mac-CI
+          ./BYTE.app/Contents/MacOS/BYTE & sleep 15; screencapture -x macos-app.png; kill %1 || true
+          ls -la macos-app.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: byte-app-macos
+          path: |
+            byte-app-macos.zip
+            macos-app.png
+
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        working-directory: platforms/iphone
+        run: brew install xcodegen && xcodegen generate
+      - name: Build (simulator, unsigned)
+        working-directory: platforms/iphone
+        run: xcodebuild -project BYTE.xcodeproj -scheme BYTE -sdk iphonesimulator -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -5
+      - name: Run in the simulator and take a screenshot
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$ID"; sleep 20
+          APP=$(find platforms/iphone/build -name "BYTE.app" -path "*iphonesimulator*" | head -1)
+          xcrun simctl install "$ID" "$APP"
+          xcrun simctl launch "$ID" org.bytenet.app; sleep 12
+          xcrun simctl io "$ID" screenshot iphone-app.png
+          cd "$(dirname "$APP")" && zip -qr $GITHUB_WORKSPACE/byte-app-iphone-simulator.zip BYTE.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: byte-app-iphone
+          path: |
+            byte-app-iphone-simulator.zip
+            iphone-app.png

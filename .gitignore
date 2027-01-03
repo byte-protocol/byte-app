@@ -1,0 +1,9 @@
+target/
+platforms/android/build/
+platforms/iphone/BYTE.xcodeproj/
+platforms/iphone/build/
+*.keystore
+__pycache__/
+target*/
+ui/build.js
+test_output/
