@@ -1,0 +1,51 @@
+/* BYTE app · Programs (programs.js): the second way of Host, next to the web site (hosting.css) */
+.pr-seg { display: flex; padding: 4px; border-radius: 99px; margin: 0 auto 14px; max-width: 320px; break-inside: avoid; }
+.pr-seg button { flex: 1; min-width: 0; height: 38px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; font-size: 14px; color: var(--text2); white-space: nowrap; transition: background .2s, color .2s; }
+/* the laptop/phone B landscape (800x360, hosting.css grid): the switch stays in the left column over the card, full width,
+   so the active pill never lies over the other word (task 4c8f, W3) */
+@media (max-height: 480px) and (min-width: 640px) { .ho > .pr-seg { grid-column: 1; margin: 6px 0; max-width: none; } }
+.pr-seg button.on { background: var(--card2); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge-light); }
+.pr-seg svg { width: 17px; height: 17px; stroke: currentColor; }
+.pr-ver { font-weight: 500; color: var(--text3); font-size: 13px; margin-left: 4px; }
+.pr-grants h2 { display: flex; align-items: center; gap: 8px; }
+.pr-grants h2 svg { width: 18px; height: 18px; stroke: var(--pos); }
+.pr-grants small { display: block; color: var(--text3); font-size: 12px; margin-top: 10px; }
+.pr-grant { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--edge); font-size: 13.5px; }
+.pr-grant:first-of-type { border-top: 0; }
+.pr-grant span { flex: 1; min-width: 0; line-height: 1.35; }
+.pr-grant.quiet { color: var(--text2); }
+.pr-grant.quiet > svg { width: 16px; height: 16px; stroke: var(--text3); flex: none; }
+.pr-grant input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+.pr-grant i { flex: none; width: 42px; height: 24px; border-radius: 99px; background: var(--card2); border: 1px solid var(--edge); position: relative; transition: background .2s; }
+.pr-grant i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--text2); transition: transform .2s, background .2s; }
+.pr-grant input:checked + i { background: color-mix(in srgb, var(--current) 45%, var(--card2)); border-color: var(--current); }
+.pr-grant input:checked + i::after { transform: translateX(18px); background: var(--text); }
+.pr-grant input[type="number"], .pr-grant input[type="text"] { width: 110px; max-width: 100%; height: 28px; border-radius: 8px; border: 1px solid var(--edge); background: var(--card); color: inherit; font: inherit; font-size: 13px; padding: 0 8px; margin: 2px 3px; }
+.pr-grant input[type="text"] { width: 100%; }
+.pr-list .pr-row { display: flex; align-items: center; gap: 8px; }
+.pr-list .pr-main { flex: 1; min-width: 0; }
+.pr-acts { display: flex; gap: 6px; flex: none; }
+.pr-acts .round.small { width: 36px; height: 36px; }
+.pr-acts .round.small svg { width: 17px; height: 17px; }
+.pr-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--text3); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text3) 25%, transparent); margin: 0 6px; }
+.pr-dot.running { background: #3DDC84; box-shadow: 0 0 0 3px rgba(61, 220, 132, .25); }
+.pr-dot.crashed { background: #FF6B6B; box-shadow: 0 0 0 3px rgba(255, 107, 107, .25); }
+/* sheets: log and settings */
+.pr-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(8, 16, 28, .58); display: grid; place-items: end center; padding: 0; }
+.pr-sheet-in { width: 100%; max-width: 620px; max-height: 88vh; max-height: 88dvh; overflow: auto; border-radius: 24px 24px 0 0; padding: 16px 18px 22px; }
+.pr-sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pr-sheet-head b { font-size: 16px; }
+.pr-sheet-head small { flex: 1; min-width: 0; color: var(--text2); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-sheet-head .round.small { width: 34px; height: 34px; }
+.pr-sheet-head .round.small svg { width: 16px; height: 16px; }
+.pr-sheet-in h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text3); margin: 14px 0 4px; }
+.pr-log { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card); border: 1px solid var(--edge); border-radius: 14px; padding: 12px; max-height: 50vh; overflow: auto; margin: 0 0 12px; color: var(--text); }
+.pr-field { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--edge); font-size: 13.5px; }
+.pr-field:first-of-type { border-top: 0; }
+.pr-field span { color: var(--text2); font-size: 12.5px; }
+.pr-field small { color: var(--text3); font-size: 11.5px; }
+.pr-field input[type="text"], .pr-field input[type="number"], .pr-json { height: 36px; border-radius: 10px; border: 1px solid var(--edge); background: var(--card); color: inherit; font: inherit; font-size: 14px; padding: 0 10px; width: 100%; }
+.pr-json { height: auto; font: 12.5px/1.45 ui-monospace, Consolas, monospace; padding: 10px; }
+.pr-stats { margin: 10px 0 12px; }
+.pr-stats small { color: var(--text3); font-size: 12px; line-height: 1.5; }
+@media (min-width: 700px) { .pr-sheet { place-items: center; } .pr-sheet-in { border-radius: 24px; } }

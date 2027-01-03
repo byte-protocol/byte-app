@@ -1,0 +1,35 @@
+/* Older Android WebView (Chromium 81 on the Phone B, Android 10 without WebView updates; owner 30.12.2026: «the app
+   looks terrible», the Connect circle squeezed to a flat oval, words glued to icons). That engine has no aspect-ratio
+   (Chromium 88), no gap in flexbox (84) and no inset (87). index.html marks the root with .no-aspect / .no-flexgap after
+   measuring the engine itself, so these rules never touch a current browser. Loaded last. Grid gap works there.
+   Since 0.157 (task a256) ui/oldwebview.js does the general work (colours, inset, flex gaps, aspect ratios on every page);
+   this file keeps the Connect circle's frame, whose grid needs more than a height. */
+
+/* The circle: the frame gets its height from a square spacer, the button fills the frame (before: height 0 -> an oval) */
+:root.no-aspect .connect-frame::before { content: ""; display: block; width: 100%; padding-top: 100%; grid-area: 1 / 1; }
+:root.no-aspect .connect-frame > .connect { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+:root.no-aspect .connect-ring { top: -14px; right: -14px; bottom: -14px; left: -14px; }
+:root.no-aspect .hm-top .connect-ring { top: -8px; right: -8px; bottom: -8px; left: -8px; }
+:root.no-aspect .cn-hero .connect-ring { top: -7px; right: -7px; bottom: -7px; left: -7px; }
+:root.no-aspect .cn-top .connect-ring { top: -10px; right: -10px; bottom: -10px; left: -10px; }
+:root.no-aspect .connect.live::after { top: -6px; right: -6px; bottom: -6px; left: -6px; }
+
+/* The gaps of flex rows and columns are no longer written here by hand (0.147 did so for Home, Relay and Ways to connect):
+   ui/oldwebview.js reads every flex container's computed gap and sets it as margins between the children, on every page
+   (task a256). A hand-written margin next to the script's margin spaced the rows twice. */
+
+/* Inside the circle: Chromium 81 does not centre a grid's children the way current engines do (the icon sat in the upper left
+   corner, «Looking» to the right). Icon and word are placed absolutely in the middle; top: -14% keeps the icon's lift. */
+:root.no-aspect .connect > svg { position: absolute; top: -14%; bottom: 0; left: 0; right: 0; margin: auto; }
+:root.no-aspect .connect-label { left: 0; right: 0; text-align: center; }
+
+/* Buttons as grids (task 5ba4, 31.12.2026: «the symbols in the circles of the bottom bar sit wrong»): Chromium 81 lays a
+   <button>'s content out the old way whatever display: grid says, so the symbol sat at the left edge of every round button
+   (bottom bar, Send / Receive / History, the move button; a div as a grid was fine). Flex IS honoured on a button there and
+   for one centred child it is the same picture. These are the known ones, so they are right before the first paint;
+   ui/oldwebview.js does the same for every other grid button it finds. */
+:root.no-gridbutton #nav button, :root.no-gridbutton .round, :root.no-gridbutton .move-button, :root.no-gridbutton .fd-scope button { display: flex; align-items: center; justify-content: center; }
+
+/* The old engine draws its orange focus frame around every tapped button (no :focus-visible before Chromium 86): the active
+   entry of the bottom bar carried a square. The app shows its own states, the frame goes; current engines keep theirs. */
+:root.oldengine button:focus { outline: none; }
