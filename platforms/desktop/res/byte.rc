@@ -1,0 +1,29 @@
+1 ICON "byte.ico"
+
+// FILEVERSION/PRODUCTVERSION and "0.1.0" are replaced by build.rs with APP_VERSION_NAME (byte-mesh/mesh/update.py)
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEFLAGSMASK 0x3f
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName", "BYTE"
+      VALUE "FileDescription", "BYTE"
+      VALUE "ProductName", "BYTE"
+      VALUE "InternalName", "byte-app"
+      VALUE "OriginalFilename", "byte-app.exe"
+      VALUE "FileVersion", "0.1.0"
+      VALUE "ProductVersion", "0.1.0"
+      VALUE "LegalCopyright", "BYTE"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END

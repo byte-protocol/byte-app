@@ -1,0 +1,802 @@
+/* BYTE app · Home = Connect (connect.js), one screen without scrolling on phone, Phone B and desktop, every function once
+   (owner 12.12. 00:11), in this order: (1) hero (the round Connect button = the switch, its status, "You"), (2) «Internet»
+   (With internet / Fully offline, the internet gateway line, this device's own internet small in the head), «Connect to devices» (round glass button per way with a traffic light ring: green = on / connected,
+   amber ring = searching, amber = off on the device, grey = off, dimmed = not possible; the last one is Internet; under it the
+   devices as chips), «Roles» (Host, Relay, Share internet) and a sheet over the page for every detail (Wi-Fi, Host, devices).
+   Uses the status colours of layout.css (--st-on, --st-wait, --st-off). */
+
+#content[data-page="home"] { padding-bottom: 104px; }
+.cn-page { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.cn-page > .glass { margin: 0; }
+
+/* Hero: the one Connect button left, "You" right (tap = details of this device) */
+.cn-hero { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 28px; }
+.cn-hero .cn-frame { width: 84px; flex: none; margin: 8px 4px; }
+.cn-hero .cn-frame .connect-label { font-size: 11px; }
+.cn-hero .cn-frame .connect > svg { width: 30%; height: 30%; }
+.cn-hero .connect-ring { inset: -7px; }
+.cn-hero .connect.live::after { inset: -3px; }
+.cn-me { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; color: var(--text); padding: 4px 0; }
+.cn-me-name { display: flex; align-items: center; gap: 7px; max-width: 100%; }
+.cn-me-name b { font-size: 16px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-me-name i { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--text3); }
+.cn-me.on .cn-me-name i { background: var(--st-on); }
+.cn-me-name svg { width: 15px; height: 15px; flex: none; stroke: var(--text2); }
+.cn-status { color: var(--text2); font-size: 13px; line-height: 1.35; }
+.cn-build { color: var(--text3); font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* Sections */
+.cn-sec { padding: 10px 14px 12px; border-radius: 26px; }
+.cn-sec-h { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.cn-sec-h > span { flex: 1; display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 650; color: var(--text); letter-spacing: .2px; }
+.cn-sec-h > span svg { width: 17px; height: 17px; stroke: var(--current, var(--text)); }
+.cn-sec-h.cn-sub { margin-top: 8px; }
+.cn-sec-h.cn-sub > span { font-size: 12.5px; color: var(--text2); font-weight: 600; }
+.cn-i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 600 13px/1 Georgia, serif; font-style: italic; color: var(--text2); border: 1px solid var(--edge); background: var(--card2); }
+.cn-earn { color: var(--text2); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cn-relay .switch { flex: none; }
+
+/* Round buttons per way: icons, a short label under them */
+.cn-balls { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px 2px; margin-top: 6px; justify-items: center; }
+.cn-way { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; min-width: 0; text-align: center; }
+.cn-way b { display: none; font-size: 10.5px; font-weight: 600; color: var(--text2); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-ball { position: relative; width: 37px; height: 37px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 46%), var(--card2);
+  border: 1px solid var(--edge); box-shadow: var(--shadow), inset 0 1px 0 var(--edge-light), 0 0 0 2px var(--ring, transparent);
+  transition: box-shadow .4s, background .4s, transform .15s, opacity .3s; }
+.cn-ball svg { width: 20px; height: 20px; stroke: var(--text); }
+.cn-small .cn-ball { width: 36px; height: 36px; }
+.cn-small .cn-ball svg { width: 17px; height: 17px; }
+.cn-way:active .cn-ball { transform: scale(.94); }
+.cn-dot { position: absolute; right: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--dot, transparent); border: 2px solid var(--ground); }
+.cn-way.s-on { --ring: var(--st-on); --dot: var(--st-on); }
+.cn-way.s-on .cn-ball { background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); border-color: rgba(255, 255, 255, .6); }
+.cn-way.s-on .cn-ball svg { stroke: #fff; }
+.cn-way.s-on b { color: var(--text); }
+.cn-way.s-wait { --ring: var(--st-wait); --dot: var(--st-wait); }
+.cn-way.s-wait .cn-ball::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--st-wait) 55%, transparent); animation: cn-search 1.6s ease-in-out infinite; pointer-events: none; }
+.cn-way.s-warn { --ring: color-mix(in srgb, var(--st-wait) 70%, transparent); --dot: var(--st-wait); }
+.cn-way.s-off { --ring: transparent; --dot: var(--text3); }
+.cn-way.s-off .cn-ball svg { stroke: var(--text); opacity: .82; }
+.cn-way.s-na { opacity: .45; cursor: default; }
+.cn-way.s-na .cn-ball { background: repeating-linear-gradient(135deg, var(--card) 0 6px, transparent 6px 12px), var(--card); box-shadow: none; }
+/* Searching ring: opacity only (no box-shadow repaint, no layer over the glass: Android WebView drew a grey box, owner 21:48) */
+@keyframes cn-search { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* Sound band right at the sound switch: a small badge on the ball, tap = band choice in the sheet */
+.cn-way-wrap { position: relative; display: flex; justify-content: center; min-width: 0; }
+.cn-band { position: absolute; left: 50%; top: 27px; transform: translateX(-50%); padding: 1px 5px; border-radius: 8px; font-size: 9px; font-weight: 700;
+  line-height: 1.3; color: var(--text); background: var(--card); border: 1px solid var(--edge); box-shadow: var(--shadow); white-space: nowrap; }
+.cn-bands { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.cn-bands .chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 14px; text-align: left; }
+.cn-bands .chip small { color: var(--text2); font-size: 11.5px; }
+.cn-bands .chip.on small { color: inherit; opacity: .85; }
+@media (min-width: 760px) { .cn-band { top: 42px; font-size: 10px; } }
+@media (max-height: 700px) and (max-width: 759px) { .cn-band { top: 24px; } }
+
+/* Devices as chips, "You" first, joined by a thin line (Du -> device) */
+.cn-peers { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.cn-you { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; position: relative;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.cn-you svg { width: 16px; height: 16px; stroke: #fff; }
+.cn-you::after { content: ""; position: absolute; left: 100%; top: 50%; width: 6px; height: 1.5px; background: var(--edge); }
+.cn-peer { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px 0 8px; border-radius: 15px; max-width: 100%; min-width: 0;
+  background: var(--card2); border: 1px solid var(--edge); color: var(--text); font-size: 12.5px; cursor: pointer; }
+.cn-peer > svg { width: 14px; height: 14px; flex: none; stroke: var(--text2); }
+.cn-peer b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 96px; }
+.cn-peer.s-on small { display: none; }
+.cn-peer small { color: var(--text2); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cn-pdot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--text3); }
+.cn-peer.s-on { border-color: color-mix(in srgb, var(--st-on) 55%, var(--edge)); }
+.cn-peer.s-on .cn-pdot { background: var(--st-on); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-on) 22%, transparent); }
+.cn-peer.s-seen { opacity: .72; }
+.cn-peer.s-near .cn-pdot { background: var(--st-wait); }
+.cn-more-chip { font-weight: 650; padding: 0 12px; }
+.cn-none { color: var(--text2); font-size: 12.5px; }
+.cn-later { padding: 6px 2px 0; }
+.cn-for-h { font-size: 11.5px; color: var(--text2); font-weight: 600; margin-right: 2px; }
+.cn-for-chip { cursor: default; }
+.cn-relay.cn-wait { opacity: .75; }
+
+/* Sheet over the page: details on a tap (device, You, ways); the page itself never scrolls */
+/* owner 14.12. 10:43 («the Home overlay is too transparent»): the veil behind a sheet covers the page, the sheet itself is solid */
+.cn-sheet-back { position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--ground) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.glass.cn-sheet { background: color-mix(in srgb, #fff 12%, var(--ground)); }   /* one opaque colour, no same-colour gradient (task 4cd4, see ui/style.css) */
+.cn-sheet { position: fixed; z-index: 61; left: 50%; bottom: calc(18px + var(--sab)); transform: translateX(-50%); width: min(calc(100vw - 24px), 460px);
+  max-height: min(78vh, 640px); display: flex; flex-direction: column; border-radius: 28px; padding: 0; animation: cn-up .22s ease-out; }
+@keyframes cn-up { from { transform: translate(-50%, 24px); opacity: 0; } }
+.cn-sheet-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 8px 20px; }
+.cn-sheet-head b { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; min-width: 0; }
+.cn-sheet-head b svg { width: 20px; height: 20px; flex: none; }
+.cn-x { width: 40px; height: 40px; border-radius: 50%; font-size: 22px; line-height: 1; color: var(--text2); background: var(--card2); border: 1px solid var(--edge); flex: none; }   /* 40 px to tap (was 34, phone B 23.12.2026) */
+.cn-sheet-body { overflow-y: auto; padding: 0 20px 18px; }
+.cn-sheet-body p { margin: 4px 0; color: var(--text); font-size: 14px; }
+.cn-sheet-body .cn-facts { color: var(--text2); font-size: 12.5px; }
+.cn-sheet-body h4 { margin: 12px 0 4px; font-size: 12px; color: var(--text2); font-weight: 600; letter-spacing: .3px; }
+.cn-sheet-acts { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.cn-line { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--edge); font-size: 13px; }
+.cn-line svg { width: 16px; height: 16px; flex: none; stroke: var(--text2); }
+.cn-line b { font-weight: 600; min-width: 74px; }
+.cn-line small { color: var(--text2); font-size: 12px; min-width: 0; }
+.cn-line.s-on .cn-pdot { background: var(--st-on); }
+.cn-line.s-wait .cn-pdot, .cn-line.s-warn .cn-pdot { background: var(--st-wait); }
+
+/* Hotspot QR (in the "You" sheet) */
+/* «Others join here» (Settings › Ways to connect): one big Wi-Fi QR for the other phone's camera, the name, the reason */
+.cn-join { text-align: center; }
+.cn-join .hm-sec-h { justify-content: center; }
+.cn-join-qr { background: #fff; border-radius: 24px; padding: 14px; line-height: 0; margin: 8px auto 0; width: fit-content; }
+.cn-join-qr svg { width: min(240px, 68vw); height: auto; display: block; }
+.cn-join-ssid { margin: 8px 0 0; }
+.cn-join-ssid b.cn-ssid-txt { font-size: 17px; }
+.cn-join-ssid small { display: block; color: var(--text2); font-size: 13px; margin-top: 2px; }
+.cn-join .cn-facts { margin: 6px 0 0; }
+.cn-join .cn-qr { text-align: left; margin-top: 8px; }
+/* the password BIG (task 5b74): whoever stands next to the phone reads it from the screen; a tap selects it whole */
+.cn-join-pass { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 34px; font-weight: 700; letter-spacing: 3px; line-height: 1.15; margin-top: 2px; color: var(--text); user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.cn-join-url { display: block; font-style: normal; font-family: ui-monospace, Consolas, monospace; font-size: 17px; font-weight: 600; margin-top: 3px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.cn-sheet-body .cn-join { text-align: center; }
+.cn-qr { display: flex; align-items: center; gap: 16px; padding: 10px 0; border-top: 1px solid var(--edge); }
+.cn-qr-code { background: #fff; border-radius: 16px; padding: 10px; line-height: 0; flex: none; }
+.cn-qr-code svg { width: 120px; height: 120px; }
+.cn-qr .t b { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.cn-qr .t small { display: block; color: var(--text2); font-size: 13px; margin-top: 4px; }
+.cn-more { display: flex; justify-content: center; margin: 12px 0 2px; }
+.cn-more .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 8px 14px; color: var(--text2); }
+.cn-more .chip svg { width: 16px; height: 16px; }
+
+/* Low phones (Phone B in landscape, small screens): tighter */
+@media (max-height: 700px) and (max-width: 759px) {
+  .cn-page { gap: 8px; }
+  .cn-hero { padding: 8px 14px; }
+  .cn-hero .cn-frame { width: 62px; margin: 6px 2px; }
+  .cn-hero .cn-frame .connect-label { display: none; }
+  .cn-hero .cn-frame .connect > svg { width: 40%; height: 40%; }
+  .cn-status { font-size: 12px; }
+  .cn-ball { width: 34px; height: 34px; }
+  .cn-small .cn-ball { width: 30px; height: 30px; }
+  .cn-sec { padding: 8px 12px 10px; }
+  .cn-sec-h.cn-sub { display: none; }
+  .cn-balls { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); }
+  .cn-peers { margin-top: 8px; }
+  .cn-balls { gap: 6px 4px; }
+}
+
+/* Wider than a phone: hero left, the two stages right, still one screen */
+@media (min-width: 760px) {
+  #content[data-page="home"] { padding-bottom: 24px; }
+  #content[data-page="home"] > .page { max-width: 1180px; }
+  .cn-page { max-width: none; display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 16px; align-items: start; }
+  .cn-hero { grid-row: 1 / 3; flex-direction: column; text-align: center; padding: 26px 20px; gap: 18px; }
+  .cn-hero .cn-frame { width: 168px; margin: 14px; }
+  .cn-hero .cn-frame .connect-label { font-size: 14px; }
+  .cn-hero .connect-ring { inset: -14px; }
+  .cn-hero .connect.live::after { inset: -6px; }
+  .cn-way b { display: block; }
+  .cn-peer.s-on small { display: inline; }
+  .cn-me { align-items: center; text-align: center; }
+  .cn-in, .cn-relay { grid-column: 2; }
+  .cn-sec { padding: 14px 20px 16px; }
+  .cn-balls { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 12px 6px; }
+  .cn-ball { width: 54px; height: 54px; }
+  .cn-ball svg { width: 24px; height: 24px; }
+  .cn-small .cn-ball { width: 46px; height: 46px; }
+  .cn-way b { font-size: 11.5px; }
+  .cn-peer b { max-width: 160px; }
+  .cn-sheet { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+  @keyframes cn-up { from { transform: translate(-50%, -46%); opacity: 0; } }
+}
+
+/* Relay switched off: the relay ways stay choosable but look idle */
+.cn-relay:not(.on) .cn-small { opacity: .5; filter: grayscale(.9); }
+
+/* Wide but low (Phone B in landscape 800×360, small windows): hero, Connect over and Relay side by side, small balls, no labels */
+@media (min-width: 700px) and (max-height: 520px) {
+  #content[data-page="home"] { padding-top: 0; padding-bottom: 8px; }
+  .cn-page { grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; gap: 10px; }
+  .cn-hero { grid-row: 1; grid-column: 1; padding: 10px 10px; gap: 8px; }
+  .cn-hero .cn-frame { width: 96px; margin: 8px; }
+  .cn-hero .cn-frame .connect-label { font-size: 11px; }
+  .cn-hero .connect-ring { inset: -8px; }
+  .cn-in { grid-row: 1; grid-column: 2; }
+  .cn-relay { grid-row: 1; grid-column: 3; }
+  .cn-sec { padding: 8px 12px 10px; }
+  .cn-balls { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px 2px; }
+  .cn-ball { width: 36px; height: 36px; }
+  .cn-ball svg { width: 18px; height: 18px; }
+  .cn-small .cn-ball { width: 32px; height: 32px; }
+  .cn-way b { display: none; }
+  .cn-band { top: 25px; font-size: 9px; }
+  .cn-sec-h.cn-sub { margin-top: 4px; }
+  .cn-peer b { max-width: 90px; }
+  .cn-status { font-size: 12px; }
+  .cn-me { align-self: stretch; }
+  .cn-build { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* One-line explanation under each part */
+.cn-line1 { color: var(--text2); font-size: 12px; line-height: 1.3; margin: 0 0 2px 24px; }
+.cn-relay .cn-line1 { margin-top: 2px; }
+@media (min-width: 700px) and (max-height: 520px) { .cn-line1 { font-size: 11px; margin-left: 0; } }
+@media (min-width: 700px) and (max-height: 520px) { .cn-sec-h.cn-sub { display: none; } .cn-peers { margin-top: 6px; } .cn-peer { height: 28px; } }
+
+/* Under / next to the round Connect button: what it does and its status (the circle itself is the switch, 12.12.) */
+.cn-hero-r { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cn-cap { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.cn-cap b { font-size: 16px; font-weight: 700; color: var(--text); }
+.cn-cap small { color: var(--text2); font-size: 11.5px; }
+.cn-hero .cn-status { color: var(--text); font-weight: 600; }
+.cn-hero .connect:not(.on) { filter: grayscale(.85); opacity: .7; }
+@media (min-width: 760px) and (min-height: 521px) { .cn-hero-r { align-items: center; width: 100%; text-align: center; } }
+@media (min-width: 700px) and (max-height: 520px) { .cn-hero-r { align-self: stretch; gap: 2px; } .cn-cap b { font-size: 13px; } .cn-cap small { font-size: 10px; } }
+
+/* ---- 0.6 evening (owner 11.12. 21:19-21:51): internet small on top, With internet / Fully offline, roles, contrast ---- */
+/* Unselected ways readable in the light theme too (21:19): tinted ball, clear rim, full-colour icon (both themes via --text) */
+.cn-way:not(.s-on) .cn-ball, .cn-role:not(.s-on) .cn-ball {
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 46%), color-mix(in srgb, var(--text) 9%, var(--card2));
+  border-color: color-mix(in srgb, var(--text) 30%, transparent); }
+.cn-way:not(.s-on) .cn-ball svg, .cn-role:not(.s-on) .cn-ball svg { stroke: var(--text); }
+.cn-way.s-na .cn-ball svg, .cn-role.s-na .cn-ball svg { opacity: .6; }
+
+/* Android WebView: no backdrop blur on the cards of this page. With it the WebView painted a lighter rectangle in the top
+   left of «Connect to devices» (a partly re-blurred region after a repaint, owner 21:48); a solid glass colour looks the same. */
+:root[data-host="android"] .cn-page > .glass, :root[data-host="android"] .cn-sheet {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .09)), var(--ground); }
+
+/* (2) The Internet card: head «Internet» + this device's own internet small on the right, the choice, the gateway line */
+.cn-net .cn-inet { flex: none; max-width: 55%; font-size: 11.5px; font-weight: 600; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-net .cn-mode { margin-top: 6px; }
+.cn-net .cn-gw { margin-top: 5px; }
+.cn-net .wd-row { margin-top: 5px; }
+.cn-sw-row .switch { transform: scale(.86); transform-origin: right center; }
+
+/* «Connect to the network: With internet / Fully offline» + whether a gateway is in reach */
+.cn-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 2px; border-radius: 14px; background: color-mix(in srgb, var(--text) 7%, var(--card)); border: 1px solid var(--edge); }
+.cn-mode button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; border-radius: 12px; font-size: 11.5px; font-weight: 650; color: var(--text2); white-space: nowrap; min-width: 0; }
+.cn-mode button span { overflow: hidden; text-overflow: ellipsis; }
+.cn-mode button svg { width: 14px; height: 14px; flex: none; stroke: currentColor; }
+.cn-mode button.on { color: #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.cn-gw { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text2); padding-left: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-gw::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--text3); }
+.cn-gw.on::before { background: var(--st-on); }
+
+/* Roles: Host (own hotspot), Relay (pass data on, earn), Share internet (gateway): three round glass buttons */
+.cn-role-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.cn-role { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 0; text-align: center; }
+.cn-role .cn-ball { width: 42px; height: 42px; }
+.cn-role .cn-ball svg { width: 21px; height: 21px; }
+.cn-role b { font-size: 12px; font-weight: 650; color: var(--text); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-role small { font-size: 10.5px; color: var(--text2); max-width: 100%; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }   /* the one sentence per role stays readable (wraps, owner 22:24) */
+.cn-role:active .cn-ball { transform: scale(.94); }
+.cn-role.s-on { --ring: var(--st-on); --dot: var(--st-on); }
+.cn-role.s-on .cn-ball { background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); border-color: rgba(255, 255, 255, .6); }
+.cn-role.s-on .cn-ball svg { stroke: #fff; }
+.cn-role.s-wait, .cn-role.s-warn { --ring: color-mix(in srgb, var(--st-wait) 70%, transparent); --dot: var(--st-wait); }
+.cn-role.s-off { --dot: var(--text3); }
+.cn-role.s-na { opacity: .5; cursor: default; }
+.cn-roles .cn-line1 { margin: 6px 0 0; text-align: center; }
+
+/* Sheets: switch row on top of the Wi-Fi sheet, networks nearby, password, Host name field */
+.cn-sw-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.cn-sw-row span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cn-sw-row b { font-size: 14px; font-weight: 650; }
+.cn-sw-row small { color: var(--text2); font-size: 12px; }
+.pl-sec .t small { white-space: normal; -webkit-line-clamp: unset; display: block; }   /* the chip line wraps on a 360 px phone instead of being cut (task 909d, G9); no 2-line clamp either: «Fees per byte: yes · Round reward: only with a verified chip» was unreachable (phone B, task 4c8f) */
+/* Ways to connect: «This is switched off on the device itself» next to «Open settings», and «Get BYTE here · http://… ·
+   Whoever joins …» under the QR wrap instead of ending in «…» on a 360 px phone (task 4c8f) */
+.cn-row-hint .t small, .cn-qr .t small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
+.pl-tech { display: block; margin-top: 3px; color: var(--text3); font-size: 11px; line-height: 1.3; }   /* the node's technical reason, expert mode */
+.cn-sw-row.s-on .cn-pdot { background: var(--st-on); }
+.cn-sw-row.s-wait .cn-pdot, .cn-sw-row.s-warn .cn-pdot { background: var(--st-wait); }
+.cn-h4 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cn-mini { font-size: 11.5px; font-weight: 600; color: var(--text2); padding: 3px 10px; border-radius: 99px; border: 1px solid var(--edge); background: var(--card2); }
+/* small chips (Choose, Done, Details, the gateway fee, a way's wage) keep their look but take a 40 px tap: an invisible
+   halo around the button (phone B 23.12.2026: 61x23 and 52x22 were hard to hit) */
+.cn-mini, .cn-price { position: relative; }
+.cn-mini::after, .cn-price::after { content: ""; position: absolute; left: -6px; right: -6px; top: -9px; bottom: -9px; border-radius: 99px; }
+.cn-wlist { display: flex; flex-direction: column; }
+.cn-wnet { border-top: 1px solid var(--edge); }
+.cn-wrow { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 2px; text-align: left; color: var(--text); font-size: 13.5px; }
+.cn-wrow b { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-wrow > svg { width: 14px; height: 14px; stroke: var(--text2); flex: none; }
+.cn-wrow small { color: var(--vat); font-weight: 650; font-size: 12px; }
+.cn-wnet.on .cn-wrow { cursor: default; }
+.cn-bars { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--text) 8%, var(--card2)); flex: none; }
+.cn-bars svg { width: 16px; height: 16px; stroke: var(--text); }
+.cn-bars.b1 svg, .cn-bars.b2 svg { opacity: .6; }
+.cn-wnet.byte .cn-bars { background: linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.cn-wnet.byte .cn-bars svg { stroke: #fff; opacity: 1; }
+.cn-tag { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--edge); color: var(--text2); flex: none; }
+.cn-tag.byte { color: #fff; border-color: transparent; background: linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.cn-tag.on { color: var(--st-on); border-color: color-mix(in srgb, var(--st-on) 50%, transparent); }
+.cn-pass { display: flex; gap: 8px; padding: 0 0 10px 36px; }
+.cn-pass input, .cn-field input { flex: 1; min-width: 0; font: inherit; font-size: 14px; color: var(--text); padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 25%, transparent); background: var(--card2); }
+.cn-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.cn-field small { color: var(--text2); font-size: 12px; }
+.cn-facts svg { width: 14px; height: 14px; vertical-align: -2px; stroke: var(--text2); }
+.cn-code { font-family: ui-monospace, Consolas, monospace; color: var(--text); letter-spacing: .5px; }
+.cn-sheet-acts .chip { display: inline-flex; align-items: center; gap: 6px; }
+.cn-sheet-acts .chip svg { width: 16px; height: 16px; }
+
+/* Phones: hero tighter so internet line + hero + devices + roles fit one screen */
+@media (max-width: 759px) {
+  .cn-page { gap: 8px; }
+  .cn-hero { padding: 8px 14px; gap: 12px; }
+  .cn-hero .cn-frame { width: 70px; margin: 6px 2px; }
+  .cn-hero .cn-frame .connect-label { font-size: 10px; }
+  .cn-hero-r { gap: 2px; }
+  .cn-cap b { font-size: 15px; }
+  .cn-cap small { font-size: 11px; }
+  .cn-me { padding: 0; gap: 1px; }
+  .cn-me-name b { font-size: 15px; }
+  .cn-status { font-size: 12px; }
+  .cn-sec-h.cn-sub { margin-top: 4px; }
+  .cn-roles .cn-for { display: none; }   /* phones: «For N devices» under Relay instead of the chips (they stay on wider screens) */
+  .cn-roles .cn-line1 { font-size: 11.5px; }
+}
+@media (max-width: 759px) and (max-height: 760px) {
+  .cn-in .cn-line1 { display: none; }
+  .cn-hero .cn-frame .connect-label { display: none; }
+  .cn-hero .cn-frame .connect > svg { width: 40%; height: 40%; }
+}
+@media (max-width: 759px) and (max-height: 700px) {
+  .cn-cap small { display: none; }
+  .cn-role .cn-ball { width: 36px; height: 36px; }
+  .cn-role .cn-ball svg { width: 18px; height: 18px; }
+  .cn-roles .cn-line1 { font-size: 10.5px; margin-top: 4px; letter-spacing: -.1px; }
+  .cn-page { gap: 6px; }
+  .cn-sec { padding: 7px 12px 9px; }
+}
+
+/* Desktop / tablet: hero left over the full height, internet line, devices and roles right */
+@media (min-width: 760px) {
+  .cn-page { grid-template-areas: "hero in" "net roles"; grid-template-rows: auto auto; align-items: stretch; }
+  .cn-net { grid-area: net; }
+  .cn-hero { grid-area: hero; }
+  .cn-in { grid-area: in; }
+  .cn-roles { grid-area: roles; }
+  .cn-role .cn-ball { width: 54px; height: 54px; }
+  .cn-role .cn-ball svg { width: 25px; height: 25px; }
+  .cn-role b { font-size: 13px; }
+  .cn-role small { font-size: 11.5px; }
+  .cn-mode { max-width: 340px; }
+}
+@media (min-width: 760px) and (max-height: 760px) and (min-height: 521px) {
+  .cn-page { gap: 12px; }
+  .cn-hero { padding: 16px 16px; gap: 12px; }
+  .cn-hero .cn-frame { width: 128px; margin: 10px; }
+  .cn-sec { padding: 10px 18px 12px; }
+}
+/* Phone B in landscape (800x360): hero | Internet (with the «Internet over BYTE» slider) | the devices over the roles
+   (reading order 1, 2, 3, 4; the slider made the Internet card too tall to sit over the devices) */
+@media (min-width: 700px) and (max-height: 520px) {
+  .cn-page { grid-template-areas: "hero net in" "hero net roles"; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; align-items: start; }
+  .cn-net { grid-area: net; }
+  .cn-hero { grid-area: hero; padding: 8px 10px; gap: 6px; }
+  .cn-hero .cn-frame { width: 66px; margin: 6px; }
+  .cn-hero .cn-frame .connect-label { display: none; }
+  .cn-in { grid-area: in; }
+  .cn-roles { grid-area: roles; align-self: start; }
+  .cn-net .cn-mode { margin-top: 3px; }
+  .cn-net .cn-gw { margin-top: 3px; }
+  .cn-role b { white-space: normal; line-height: 1.1; }
+  .cn-net .cn-inet { font-size: 10px; }
+  .cn-mode button { font-size: 10px; padding: 4px 2px; gap: 2px; }
+  .cn-mode button svg { width: 12px; height: 12px; }
+  .cn-gw { font-size: 10px; white-space: normal; }
+  .cn-role .cn-ball { width: 34px; height: 34px; }
+  .cn-role .cn-ball svg { width: 17px; height: 17px; }
+  .cn-role b { font-size: 11px; }
+  .cn-role small { font-size: 9.5px; }
+  .cn-roles .cn-line1 { font-size: 10.5px; }
+  .cn-me .cn-status { display: none; }
+}
+/* Share internet sheet: the gateway fee on top (owner 23:17) */
+.cn-fee { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 2px; }
+.cn-fee input[type="range"] { width: 100%; accent-color: var(--st-on); }
+/* 12.12. fit (Internet is its own card now): low phones keep two lines per role sentence, the Phone B in landscape one ball row
+   and one device chip (+N opens the list) */
+@media (max-width: 759px) and (max-height: 760px) { .cn-role small { -webkit-line-clamp: 2; } }
+@media (max-width: 759px) and (max-height: 700px) { .cn-hero .cn-frame { width: 56px; margin: 4px 2px; } .cn-hero { padding: 6px 12px; } .cn-page { gap: 5px; } .cn-net .cn-mode { margin-top: 4px; } }
+@media (min-width: 700px) and (max-height: 520px) {
+  .cn-in .cn-line1, .cn-cap small { display: none; }
+  .cn-balls { grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px 2px; margin-top: 4px; }
+  .cn-ball { width: 32px; height: 32px; }
+  .cn-ball svg { width: 16px; height: 16px; }
+  .cn-band { top: 21px; }
+}
+/* 12.12. 00:46: the «Internet over BYTE» slider (wholedevice.js, agent b88b) sits in the Internet card; on phones and the
+   Phone B the card stays low: label left of the slider, one short status line, the other cards a little tighter */
+@media (max-width: 759px) {
+  .cn-net .wd-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 2px; }
+  .cn-net .wd-head b { font-size: 12px; line-height: 1.15; display: block; }
+  .cn-net .wd-open { grid-column: 1 / -1; }
+  .cn-net .wd-slider button { padding: 5px 2px; font-size: 11.5px; line-height: 1.15; }
+  .cn-net .cn-mode { margin-top: 4px; }
+  .cn-net .cn-gw { margin-top: 3px; }
+}
+@media (max-width: 759px) and (max-height: 820px) {
+  .cn-in .cn-line1, .cn-in .cn-sec-h.cn-sub { display: none; }
+  .cn-peers { margin-top: 8px; }
+  .cn-role small { -webkit-line-clamp: 2; }
+}
+@media (max-width: 759px) and (max-height: 700px) {
+  .cn-net .wd-open small { font-size: 10.5px; }
+  .cn-net .wd-slider button { padding: 4px 2px; }
+  .cn-role small { -webkit-line-clamp: 1; }
+}
+@media (min-width: 700px) and (max-height: 520px) {
+  .cn-page { grid-template-columns: minmax(140px, 160px) minmax(0, 1fr) minmax(0, 1.2fr); }
+  .cn-net .cn-gw { white-space: nowrap; }
+  .cn-net .wd-head b { font-size: 11px; }
+  .cn-net .wd-row { gap: 2px; padding-top: 2px; }
+  .cn-net .wd-slider button { padding: 3px 2px; font-size: 10px; line-height: 1.1; }
+  .cn-net .wd-open small { font-size: 10px; }
+  .cn-role small { -webkit-line-clamp: 2; }
+  .cn-roles .cn-role-row { margin-top: 3px; }
+}
+@media (max-width: 759px) { .cn-hero .cn-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } }
+@media (min-width: 700px) and (max-height: 520px) { .cn-roles .cn-for, .cn-in .cn-you { display: none; } }
+@media (max-width: 759px) and (max-height: 820px) { .cn-page { gap: 6px; } }
+@media (max-width: 759px) and (max-height: 700px) { .cn-page { gap: 5px; } .cn-sec { padding-top: 6px; padding-bottom: 7px; } .cn-role small { display: none; } }
+@media (max-width: 759px) and (max-height: 700px) { .cn-net .cn-mode button { padding-top: 4px; padding-bottom: 4px; } .cn-peers { margin-top: 6px; } }
+
+/* ==== Home, minimal (owner 12.12. 06:13, «far too many buttons»): .cn-home = (1) .cn-top, the one big round «Connect to
+   BYTE» button with its state and peers, the gear «Advanced» in its corner; (2) .cn-share «Share your connection» (round
+   switches Hotspot / Bluetooth / Sound / Call, then ONE row «Share internet» with its hint and the small «BYTE app only /
+   Whole device» choice). Everything else sits in the Advanced sheet (.cn-sheet, rules above). Glass, round, no scrolling. */
+.cn-home { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.cn-home > .glass { margin: 0; }
+:root[data-host="android"] .cn-home > .glass {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .09)), var(--ground); }
+.cn-top { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 16px 10px; border-radius: 32px; text-align: center; }
+.cn-top .cn-frame { width: min(36vw, 132px); margin: 8px 0 10px; }
+.cn-top .connect-label { font-size: 13px; }
+.cn-top .connect-ring { inset: -10px; }
+.cn-top .connect:not(.on) { filter: grayscale(.85); opacity: .75; }
+.cn-title { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: .2px; }
+.cn-state { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--text2);
+  background: var(--card2); border: 1px solid var(--edge); max-width: 100%; }
+.cn-state span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-state i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--text3); }
+.cn-state.on { color: var(--text); border-color: color-mix(in srgb, var(--st-on) 55%, var(--edge)); }
+.cn-state.on i { background: var(--st-on); box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-on) 22%, transparent); }
+.cn-top .cn-build { margin-top: 2px; }
+.cn-adv { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 46%), var(--card2); border: 1px solid var(--edge); box-shadow: var(--shadow); }
+.cn-adv svg { width: 20px; height: 20px; stroke: var(--text2); }
+.cn-adv:active { transform: scale(.94); }
+
+.cn-share { padding: 10px 16px 12px; border-radius: 30px; }
+.cn-share.cn-later { padding: 12px 16px; text-align: center; }
+.cn-share-row { display: flex; justify-content: space-around; gap: 6px; margin: 6px 0 2px; }
+.cn-share-row .cn-way, .cn-share-row .cn-way-wrap { flex: 1 1 0; }
+.cn-share-row .cn-way-wrap .cn-way { flex: none; }
+.cn-share-row .cn-band { top: 36px; }
+.cn-share-row .cn-way b { display: block; font-size: 12px; margin-top: 3px; }
+.cn-share-row .cn-ball { width: 46px; height: 46px; }
+.cn-share-row .cn-ball svg { width: 23px; height: 23px; }
+.cn-share-row .cn-dot { right: 1px; top: 1px; }
+.cn-hotline { display: flex; align-items: center; gap: 7px; width: 100%; margin-top: 6px; padding: 5px 12px; border-radius: 14px; font-size: 12px; color: var(--text2);
+  background: var(--card2); border: 1px solid var(--edge); }
+.cn-hotline svg { width: 15px; height: 15px; flex: none; stroke: var(--text2); }
+.cn-hotline span { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--text); }
+.cn-hotline small { font-weight: 700; color: var(--vat); }
+.cn-gwrow { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--edge); }
+.cn-gwrow .cn-ball { width: 38px; height: 38px; }
+.cn-gwrow .cn-ball svg { width: 21px; height: 21px; }
+.cn-gwrow .t { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.cn-gwrow .t b { font-size: 14.5px; font-weight: 650; color: var(--text); }
+.cn-gwrow .t small { font-size: 12px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-gwrow .switch { flex: none; }
+.cn-gwrow.s-on { --ring: var(--st-on); --dot: var(--st-on); }
+.cn-gwrow.s-on .cn-ball { background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.cn-gwrow.s-on .cn-ball svg { stroke: #fff; }
+.cn-gwrow.s-warn { --ring: color-mix(in srgb, var(--st-wait) 70%, transparent); --dot: var(--st-wait); }
+.cn-gwrow.s-off, .cn-gwrow.s-na { --dot: var(--text3); }
+.cn-hint { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: var(--text2); line-height: 1.3; margin-top: 4px; }
+.cn-hint svg { width: 15px; height: 15px; flex: none; stroke: var(--text2); }
+.cn-share .cn-hint { justify-content: flex-start; padding-left: 50px; margin-top: 2px; text-align: left; }
+.cn-share.cn-later .cn-hint { justify-content: center; padding-left: 0; margin: 0; font-size: 12.5px; }
+/* «Internet over BYTE» of wholedevice.js, small under the gateway row (a sub-option, no own card) */
+/* Earn: the one small line «BYTE only · 3 connections · change in Settings › Connection»; Settings: the line back to Earn */
+.cn-setlink { width: 100%; text-align: left; color: var(--text2); font-weight: 600; margin-top: 6px; cursor: pointer; }
+.cn-setlink:active { opacity: .7; }
+.cn-setlink svg { margin-right: 6px; }
+.cn-set { margin: 12px auto; }
+.cn-set .cn-sec-h.cn-sub { margin-top: 10px; }
+.cn-wdbox:empty { display: none; }
+.cn-wdbox { margin-top: 6px; padding-left: 50px; }
+.cn-wdbox .wd-row { padding-top: 0; gap: 2px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.cn-wdbox .wd-head { line-height: 1.15; max-width: 64px; }
+.cn-wdbox .wd-open { grid-column: 1 / -1; }
+.cn-wdbox .wd-head b { font-size: 11px; font-weight: 650; color: var(--text2); }
+.cn-wdbox .wd-slider button { padding: 4px 3px; font-size: 11px; line-height: 1.15; }
+.cn-wdbox .wd-open small { font-size: 10.5px; }
+
+/* Advanced sheet: the ways as small balls with labels, Host + Relay side by side, the actions as chips */
+.cn-sheet .cn-balls { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+.cn-sheet .cn-way b { display: block; }
+.cn-sheet .cn-h4 small { font-size: 11.5px; font-weight: 600; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-sheet .cn-mode { margin-top: 4px; }
+.cn-sheet .cn-gw { margin-top: 5px; }
+.cn-role-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cn-adv-acts { flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* Low phones (360x640): tighter */
+@media (max-width: 699px) and (max-height: 700px) {
+  .cn-home { gap: 6px; }
+  .cn-top { padding: 6px 14px 6px; gap: 1px; }
+  .cn-top .cn-frame { width: 84px; margin: 6px 0 4px; }
+  .cn-top .cn-build { margin-top: 0; }
+  .cn-top .connect-label { font-size: 11px; }
+  .cn-top .connect-ring { inset: -7px; }
+  .cn-title { font-size: 16px; }
+  .cn-state { font-size: 12px; padding: 2px 10px; }
+  .cn-share { padding: 8px 14px 10px; }
+  .cn-share-row .cn-ball { width: 40px; height: 40px; }
+  .cn-share-row .cn-ball svg { width: 20px; height: 20px; }
+  .cn-share-row .cn-band { top: 30px; }
+  .cn-gwrow { margin-top: 6px; padding-top: 6px; }
+  .cn-gwrow .cn-ball { width: 34px; height: 34px; }
+  .cn-share .cn-hint, .cn-wdbox { padding-left: 46px; }
+}
+/* Wider screens: the two cards side by side, the button big */
+@media (min-width: 700px) {
+  .cn-home { max-width: 920px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .cn-home.out { grid-template-columns: minmax(0, 1fr); max-width: 460px; }
+  .cn-top { padding: 26px 20px 20px; justify-content: center; }
+  .cn-top .cn-frame { width: min(26vw, 210px); margin: 14px 0 16px; }
+  .cn-title { font-size: 21px; }
+  .cn-share { display: flex; flex-direction: column; justify-content: center; padding: 18px 22px; }
+  .cn-share-row .cn-ball { width: 58px; height: 58px; }
+  .cn-share-row .cn-ball svg { width: 26px; height: 26px; }
+  .cn-share-row .cn-band { top: 48px; }
+  .cn-share-row .cn-way b { font-size: 13px; }
+  .cn-share .cn-sec-h > span { font-size: 15px; }
+  .cn-gwrow .cn-ball { width: 46px; height: 46px; }
+  .cn-gwrow .t b { font-size: 16px; }
+  .cn-gwrow .t small, .cn-hotline { font-size: 13px; }
+  .cn-share .cn-hint { font-size: 12.5px; padding-left: 58px; }
+  .cn-wdbox { padding-left: 58px; }
+}
+/* Phone B in landscape (800x360) and other low wide screens */
+@media (min-width: 700px) and (max-height: 520px) {
+  .cn-home { gap: 10px; }
+  .cn-top { padding: 10px 14px; gap: 2px; }
+  .cn-top .cn-frame { width: 112px; margin: 6px 0 8px; }
+  .cn-title { font-size: 15px; }
+  .cn-state { font-size: 11.5px; padding: 2px 10px; }
+  .cn-share { padding: 10px 14px; }
+  .cn-share-row { margin: 4px 0 2px; }
+  .cn-share-row .cn-ball { width: 40px; height: 40px; }
+  .cn-share-row .cn-ball svg { width: 19px; height: 19px; }
+  .cn-share-row .cn-band { top: 30px; }
+  .cn-share-row .cn-way b { font-size: 11.5px; }
+  .cn-share .cn-sec-h > span { font-size: 13px; }
+  .cn-gwrow { margin-top: 6px; padding-top: 6px; }
+  .cn-gwrow .cn-ball { width: 34px; height: 34px; }
+  .cn-gwrow .t b { font-size: 14px; }
+  .cn-gwrow .t small, .cn-hotline { font-size: 11.5px; }
+  .cn-hint, .cn-share .cn-hint { font-size: 10.5px; }
+  .cn-share .cn-hint, .cn-wdbox { padding-left: 46px; }
+  .cn-wdbox { margin-top: 4px; }
+}
+
+/* Home: ONE line for the relay slider (privacy, owner 12.12. 07:21): icon + «Relays», the slider 0-5, number and level */
+.cn-pvrow { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 6px; padding: 4px 12px; border-radius: 14px; font-size: 12px; color: var(--text2); }
+.cn-pv-t { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.cn-pv-t svg { width: 15px; height: 15px; stroke: var(--text2); }
+.cn-pvrow input[type=range] { flex: 1; min-width: 60px; height: 18px; margin: 0; accent-color: var(--st-on); }
+.cn-pvrow.pv-red input[type=range] { accent-color: #d9534f; }
+.cn-pvrow.pv-yellow input[type=range] { accent-color: #e0a800; }
+.cn-pvrow small { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* phones: the round button a bit smaller so the relay line fits without scrolling */
+@media (max-width: 759px) and (max-height: 820px) { .cn-top .cn-frame { width: min(30vw, 106px); margin: 6px 0 8px; } .cn-pvrow { margin-top: 4px; padding: 2px 10px; } }
+@media (max-width: 759px) and (max-height: 700px) { .cn-top .cn-frame { width: 84px; margin: 4px 0 6px; } .cn-share .cn-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; } }
+
+/* «Share your connection» as cards (owner 12.12. 08:19): the hotspot card first, «Add connection» as a round pill in the
+   head, one glass card per connection: round icon, name + state, the price pill in BYTE, the switch, remove. */
+.cn-share .cn-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cn-addc { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 5px 12px 5px 6px; border-radius: 99px; font-size: 12.5px; font-weight: 650; color: var(--text);
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 50%), var(--card2); border: 1px solid var(--edge); box-shadow: var(--shadow); }
+.cn-addc svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; stroke: #fff; background: linear-gradient(140deg, var(--vaf), var(--vbf)); }
+.cn-addc:active, .cn-rm:active, .cn-price:active, .cn-step:active { transform: scale(.95); }
+.cn-cards { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 2px; }
+.cn-card { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 8px; border-radius: 22px; background: var(--card2); border: 1px solid var(--edge); }
+.cn-card .cn-ball { width: 38px; height: 38px; flex: none; }
+.cn-card .cn-ball svg { width: 20px; height: 20px; }
+.cn-card button.cn-ball { padding: 0; }
+.cn-card .t { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; line-height: 1.2; }
+.cn-card .t b { font-size: 14px; font-weight: 650; color: var(--text); }
+.cn-card .t small { font-size: 11.5px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-card .t .cn-tl { flex-wrap: wrap; }   /* with the wage pill (More) the status line takes its own line instead of «…» (0.37) */
+.cn-card .t .cn-tl > small { flex: 1 1 120px; min-width: 0; }
+.cn-card .switch { flex: none; }
+/* two switches per row (0.37): Use | Relay, a bit smaller so a phone row keeps its text; the labels sit above the column */
+.cn-sw2 { display: flex; align-items: center; gap: 6px; flex: none; }
+.cn-sw2 .switch { width: 42px; height: 26px; }
+.cn-sw2 .switch::after { width: 20px; height: 20px; top: 2px; left: 2px; }
+.cn-sw2 .switch.on::after { transform: translateX(16px); }
+.cn-sw2 .switch[disabled] { opacity: .35; }
+.cn-sw-none { display: inline-grid; place-items: center; width: 42px; height: 26px; color: var(--text3); font-weight: 700; }
+.cn-cols { display: flex; justify-content: flex-end; gap: 6px; padding-right: 6px; margin: 4px 0 -2px; font-size: 10.5px; font-weight: 650; letter-spacing: .3px; color: var(--text3); text-transform: uppercase; }
+.cn-cols span { width: 42px; text-align: center; }
+.cn-legend { display: block; text-align: left; justify-content: flex-start; white-space: normal; line-height: 1.3; }
+.cn-legend b { color: var(--text); }
+.cn-row-hint { padding: 2px 8px 6px 46px; }
+.cn-cards .wp-limit { padding: 2px 8px 6px 46px; }
+/* the Wi-Fi name of the own hotspot: its own line, wraps instead of «…», selectable, one tap copies (owner 12.12. 13:34) */
+.cn-card .cn-ssid { display: inline-flex; align-items: flex-start; gap: 5px; align-self: flex-start; max-width: 100%; margin-top: 3px; padding: 2px 8px 2px 6px; border-radius: 9px;
+  font-size: 12.5px; font-weight: 650; line-height: 1.3; color: var(--text); background: var(--card); border: 1px solid var(--edge); text-align: left; }
+.cn-card .cn-ssid svg { width: 13px; height: 13px; flex: none; margin-top: 2px; stroke: var(--text2); }
+.cn-card .cn-ssid span { min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; word-break: break-all; user-select: all; -webkit-user-select: all; }
+.cn-ssid-txt, .cn-sheet .cn-ssid-txt { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; word-break: break-all; user-select: all; -webkit-user-select: all; }
+.cn-card.s-on { --ring: var(--st-on); --dot: var(--st-on); border-color: color-mix(in srgb, var(--st-on) 40%, var(--edge)); }
+.cn-card.s-on .cn-ball { background: radial-gradient(circle at 32% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 46%), linear-gradient(140deg, var(--vaf), var(--vbf)); border-color: rgba(255, 255, 255, .6); }
+.cn-card.s-on .cn-ball svg { stroke: #fff; }
+.cn-card.s-wait { --ring: var(--st-wait); --dot: var(--st-wait); }
+.cn-card.s-warn { --ring: color-mix(in srgb, var(--st-wait) 70%, transparent); --dot: var(--st-wait); }
+.cn-card.s-off { --dot: var(--text3); }
+.cn-price { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 4px 9px 4px 6px; border-radius: 99px; font-size: 11.5px; font-weight: 700; color: var(--text);
+  background: color-mix(in srgb, var(--va) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--va) 30%, var(--edge)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cn-price svg { width: 14px; height: 14px; stroke: var(--vat); }
+.cn-rm { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; padding: 0; background: transparent; border: 1px solid transparent; }
+.cn-rm svg { width: 14px; height: 14px; stroke: var(--text3); }
+.cn-rm:hover { border-color: var(--edge); }
+.cn-empty { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; border-radius: 22px; border: 1px dashed var(--edge); font-size: 13px; color: var(--text2); background: transparent; }
+.cn-empty svg { width: 18px; height: 18px; stroke: var(--vat); }
+/* «Add connection» sheet: the ways as round balls with labels; price sheet: round steps in BYTE */
+.cn-sheet .cn-add { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 12px 8px; margin: 6px 0 4px; }
+.cn-sheet .cn-add .cn-ball { width: 52px; height: 52px; }
+.cn-sheet .cn-add .cn-ball svg { width: 25px; height: 25px; }
+.cn-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 6px 0 8px; }
+.cn-step { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border-radius: 99px; background: var(--card2); border: 1px solid var(--edge); font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+.cn-step svg { width: 15px; height: 15px; stroke: var(--vat); }
+.cn-step.on { color: #fff; background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 50%), linear-gradient(140deg, var(--vaf), var(--vbf)); border-color: rgba(255, 255, 255, .5); }
+.cn-step.on svg { stroke: #fff; }
+@media (max-width: 699px) and (max-height: 700px) {
+  .cn-cards { gap: 4px; margin: 4px 0 2px; }
+  .cn-card { padding: 4px 4px 4px 6px; gap: 8px; }
+  .cn-card .cn-ball { width: 32px; height: 32px; }
+  .cn-card .cn-ball svg { width: 17px; height: 17px; }
+  .cn-addc { padding: 3px 10px 3px 4px; font-size: 11.5px; }
+}
+@media (max-width: 380px) { .cn-card .t small { font-size: 11px; } .cn-price { padding: 3px 7px 3px 5px; font-size: 11px; } .cn-rm { width: 24px; height: 24px; } }
+@media (min-width: 700px) {
+  .cn-card .cn-ball { width: 44px; height: 44px; }
+  .cn-card .cn-ball svg { width: 22px; height: 22px; }
+  .cn-card .t b { font-size: 15px; }
+  .cn-addc { font-size: 13px; }
+}
+@media (min-width: 700px) and (max-height: 520px) {
+  .cn-cards { gap: 4px; }
+  .cn-card { padding: 3px 4px 3px 6px; }
+  .cn-card .cn-ball { width: 32px; height: 32px; }
+}
+/* phones: the cards a bit lower so Home still fits without scrolling */
+@media (max-width: 759px) and (max-height: 860px) {
+  .cn-cards { gap: 4px; margin: 4px 0 0; }
+  .cn-card { padding: 3px 4px 3px 6px; gap: 8px; }
+  .cn-card .cn-ball { width: 32px; height: 32px; }
+  .cn-card .cn-ball svg { width: 17px; height: 17px; }
+  .cn-card .t b { font-size: 13.5px; }
+}
+/* First start (owner 12.12. 08:41): one question, Yes / No as two round choices, the price steps, Continue */
+.cn-first .cn-yesno { margin: 4px 0 6px; }
+.cn-first .cn-steps { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.cn-first .cn-facts { text-align: center; }
+.cn-first-go { display: block; width: 100%; margin-top: 10px; padding: 13px; font-size: 15px; font-weight: 700; }
+@media (min-width: 700px) and (max-height: 520px) { .cn-cards { gap: 3px; margin: 2px 0 0; } .cn-card { padding: 2px 4px 2px 6px; } .cn-addc { padding: 2px 10px 2px 4px; } }
+.cn-sheet .cn-add .cn-way small { font-size: 10.5px; color: var(--text3); }
+.cn-sheet .cn-add + .cn-facts svg { width: 14px; height: 14px; vertical-align: -2px; stroke: var(--text3); }
+/* Home = only Connect, Earn = «Share your connection» (owner 12.12. 08:58): one column on every size */
+@media (min-width: 700px) { .cn-home.solo { grid-template-columns: minmax(0, 1fr); max-width: 520px; } }
+/* Settings > Connection: the two cards (Internet over BYTE, Share your connection) as wide as the other Settings cards, one under the other */
+.cn-home.cn-set { max-width: none; }
+@media (min-width: 700px) { .cn-home.cn-set { grid-template-columns: minmax(0, 1fr); max-width: none; align-items: start; } }
+.cn-earned { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); margin: 2px 0 0 2px; }
+.cn-earned svg { width: 15px; height: 15px; stroke: var(--vat); }
+.cn-later-hint { width: 100%; justify-content: flex-start !important; padding: 6px 0 0 2px !important; background: none; border: 0; cursor: pointer; }
+/* Earn on low wide screens (Phone B in landscape): the cards left, Share internet and the relay line right */
+@media (min-width: 700px) and (max-height: 520px) {
+  .cn-home.solo.cn-earn { max-width: 920px; }
+  .cn-earn .cn-share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; grid-auto-flow: row dense; align-content: start; }
+  .cn-earn .cn-share > .cn-sec-h, .cn-earn .cn-share > .cn-earned, .cn-earn .cn-share > .cn-later-hint, .cn-earn .cn-share > .cn-cards { grid-column: 1; }
+  .cn-earn .cn-share > .cn-gwrow, .cn-earn .cn-share > .cn-hint:not(.cn-later-hint), .cn-earn .cn-share > .cn-wdbox, .cn-earn .cn-share > .cn-pvrow { grid-column: 2; }
+  .cn-earn .cn-share > .cn-gwrow { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+/* Earn hero (owner 14.12. 10:43): today / 7 days / total and what you are right now; the one wage slider with its marks */
+/* Earn head (0.37, owner 14.12. 20:52/20:53 «more room for the numbers»): today big on its own line, 7 days and in total
+   as two halves below, nothing cut (short form 12.3 M from unit.js when a number is long, the full value as title / tap) */
+.cn-earnhero { display: block; padding: 14px 16px 12px; border-radius: 30px; }
+.cn-earn-nums { display: block; }
+.cn-earn-sub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--edge); }
+/* 0.107: ONE number, one calm line under it, a «Details» fold for the sources and what was passed on */
+.cn-earn-line { cursor: pointer; margin-top: 2px; }
+.cn-earn-line small { font-size: 12.5px; white-space: normal; line-height: 1.3; }
+.cn-earn-more { display: inline-flex; align-items: center; gap: 4px; margin: 10px auto 0; }
+.hm-earn { display: flex; flex-direction: column; align-items: center; }
+.hm-earn .cn-earn-nums { width: 100%; }
+.cn-earn-more svg { width: 14px; height: 14px; stroke: currentColor; transition: transform .2s; }
+.cn-earn-more.on svg { transform: rotate(180deg); }
+.cn-earn-det { width: 100%; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--edge); }
+.cn-earn-det[hidden] { display: none; }
+.cn-earn-det .hm-flow { margin-top: 4px; }
+.cn-earn-det .hm-hint { display: block; margin-top: 6px; text-align: center; }
+.cn-price-same { padding-right: 6px; }
+.cn-num { display: block; width: 100%; min-width: 0; padding: 0; margin: 0; text-align: center; background: none; border: 0; color: inherit; font: inherit; cursor: default; }
+.cn-num b { display: block; font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: clip; line-height: 1.15; }
+.cn-num-main b { font-size: clamp(26px, 8vw, 34px); letter-spacing: -.6px; }
+.cn-num small { display: block; font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.cn-num-main small { font-size: 12px; }
+.cn-earn-role { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px; font-size: 12.5px; color: var(--text2); text-align: center; }
+.cn-earn-role .cn-dot { position: static; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--text3); }
+.cn-earn-role.s-on .cn-dot { background: var(--st-on, #2ecc71); }
+.cn-earn-role.s-on span { color: var(--text); }
+.cn-share .cn-sec-h .switch { margin-left: auto; }
+.cn-wage { margin: 8px 0 0; }
+/* 0.182 (task ce08): the number field with − / + instead of the slider; no color-mix, inset or aspect-ratio here, round buttons as
+   flex boxes (Chromium 81 ignores display: grid on a button, ui/oldwebview.js), the row gap is a margin for the flex-gap shim */
+.cn-wage-box { display: inline-flex; align-items: center; height: 40px; padding: 0 12px 0 6px; border-radius: 20px; border: 1px solid var(--line, rgba(127,127,127,.3)); background: var(--chip, rgba(127,127,127,.12)); color: var(--text); }
+.cn-wage-box:focus-within { border-color: var(--st-on); box-shadow: 0 0 0 3px rgba(32, 150, 120, .18); }
+.cn-wage-in { width: 92px; height: 36px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 19px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; outline: none; -moz-appearance: textfield; appearance: textfield; padding: 0; }
+.cn-wage-in::-webkit-inner-spin-button, .cn-wage-in::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.cn-wage-unit { margin-left: 4px; font-size: 15px; font-weight: 600; color: var(--text2); }
+.cn-wage-chips { display: flex; justify-content: center; gap: 8px; margin: 8px 0 0; flex-wrap: wrap; }
+.cn-wage-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; font-size: 13px; border-radius: 99px; cursor: pointer; }
+.cn-wage-chip .i { width: 15px; height: 15px; }
+.cn-wage-step:disabled, .cn-wage-chip:disabled { opacity: .45; cursor: default; }
+.cn-wage-step { -webkit-touch-callout: none; }
+/* the wage control: −/+ one percent, the number as a button (tap to type), the slider below (16.12.2026, task b17c) */
+.cn-wage-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 2px; }
+.cn-wage-step { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line, rgba(127,127,127,.3)); background: var(--chip, rgba(127,127,127,.12)); color: var(--text); font: inherit; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.cn-wage-step:active { background: var(--st-on); color: #fff; }
+.cn-marks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text3); line-height: 1.1; text-align: center; }
+.cn-marks span:first-child { text-align: left; } .cn-marks span:last-child { text-align: right; }
+.cn-wage-line { display: block; text-align: center; font-size: 12px; color: var(--text2); margin-top: 6px; line-height: 1.3; }
+.cn-more { margin-left: auto; } .cn-more.on { color: var(--vat); }
+.cn-cards.cn-plain .cn-rm { display: none; }
+@media (min-width: 700px) and (max-height: 520px) { .cn-earnhero { padding: 6px 14px; } .cn-num b { font-size: 16px; } .cn-num-main b { font-size: 22px; } .cn-earn-sub { margin-top: 4px; padding-top: 4px; } .cn-earn-role { margin-top: 2px; } }
+/* Earn: what this device is a bridge for (owner 12.12. 09:20): Off / BYTE only / BYTE + Internet, then the prices in BYTE */
+.cn-bridge { margin: 6px 0 2px; }
+.cn-bridge button span { white-space: nowrap; }
+.cn-bline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 4px; }
+.cn-bline .cn-hint { flex: 1 1 140px; justify-content: flex-start; padding-left: 2px !important; margin: 0; text-align: left; }
+@media (max-width: 380px) { .cn-bridge button { padding-left: 4px; padding-right: 4px; font-size: 12px; } .cn-bridge button svg { display: none; } }
+.cn-mode.cn-bridge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cn-later-hint { box-sizing: border-box; max-width: 100%; min-width: 0; white-space: normal; text-align: left; }
+.cn-bline .cn-hint { min-width: 0; max-width: 100%; box-sizing: border-box; flex: 1 1 0; margin-right: 0; }
+.cn-mode.cn-bridge button { min-width: 0; } .cn-bridge button span { white-space: normal; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.cn-bline { min-width: 0; max-width: 100%; overflow: hidden; } .cn-bline .cn-hint { white-space: normal !important; }
+/* Earn on wide screens: the bridge choice over the full card, «Internet over BYTE» under it without the old indent */
+.cn-earn .cn-mode.cn-bridge { max-width: none; }
+.cn-earn .cn-wdbox { padding-left: 0 !important; }
+.cn-earn .cn-wdbox .wd-head { max-width: none; }
+/* Earn head: «Add connection» wraps under the title when the text is large (Android WebView, Phone C 12.12. 10:22) */
+.cn-share .cn-sec-h { flex-wrap: wrap; row-gap: 6px; }
+.cn-share .cn-sec-h > span { min-width: max-content; }
+.cn-share .cn-addc { margin-left: auto; max-width: 100%; }
+.cn-card .t { flex: 1 1 60px; }
+.cn-card .t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cn-card .cn-price, .cn-card .switch, .cn-card .cn-rm { flex: none; }
+@media (max-width: 420px) { .cn-earn .cn-wdbox .wd-row { grid-template-columns: minmax(0, 1fr); } .cn-earn .cn-wdbox .wd-head { max-width: none; } }
+/* the price pill under the name, next to the state line: the name keeps the full width on small phones */
+.cn-card .cn-tl { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; }
+.cn-card .cn-tl small { min-width: 0; }
+.cn-card .cn-tl .cn-price { padding: 2px 8px 2px 5px; font-size: 11px; }
+.cn-card .cn-tl .cn-price svg { width: 12px; height: 12px; }
+/* «Add connection» small under the fixed cards (owner 12.12. 10:27): only for special ways */
+.cn-addc-small { display: flex; margin: 8px auto 0; font-size: 12px; box-shadow: none; }
+.cn-card.s-na { opacity: .55; }
+/* the one sentence under the wage (owner 12.12. 10:12): wraps on narrow phones, never runs out of the card */
+.cn-pay { white-space: normal; overflow-wrap: anywhere; margin: 6px 4px 2px; line-height: 1.3; text-align: left; }
+/* 0.25 (task 9158): the Settings link under the wage wraps on a phone instead of pushing the page sideways (364 > 360 px) */
+.cn-setlink { white-space: normal; max-width: 100%; box-sizing: border-box; text-align: left; }
+/* 0b7f: the chip-place line inside the earnings card of the Relay page (was a card of its own between the earnings and the switch) */
+.pl-row { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--edge); gap: 10px; align-items: flex-start; }
+.pl-row .hm-mini { margin-top: 2px; }
+.pl-row .t b { font-size: 13.5px; font-weight: 600; }
+.pl-row .t small { font-size: 12px; }
